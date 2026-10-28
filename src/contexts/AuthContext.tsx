@@ -5,6 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { uploadCompanyLicense } from "@/lib/data/companyLicense";
 import { uploadCompanyLogo } from "@/lib/data/companyLogo";
+import { reportFailure } from "@/lib/errorMessage";
 import type { User, Role, PartnerCategory, UserStatus } from "@/types/auth";
 
 interface AuthContextType {
@@ -277,8 +278,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         }
       }
+
+      // 운영자에게 가입 신청을 알린다. 반드시 signOut 전이어야 한다 — 이
+      // 라우트는 세션으로 "누가 방금 가입했는지"를 확인한다.
+      //
+      // 전에는 가입 화면에서 이 함수가 돌아온 뒤에 불렀다. 그때는 이미 아래
+      // signOut이 지나간 뒤라 늘 "세션 없음"으로 돌아갔고, 메일을 보내기 전에
+      // 돌아가니 실패 기록에도 남지 않았다. 운영자는 가입 알림을 한 번도 받지
+      // 못했고 아무도 몰랐다. 라우트만 따로 두드려 본 확인은 통과했다.
+      //
+      // 서류 업로드 뒤에 부른다. 메일에 등록증 첨부 여부가 들어가기 때문이다.
+      // 기다린다 — 기다리지 않고 바로 signOut하면 요청이 쿠키를 싣기 전에
+      // 세션이 지워질 수 있다. 실패해도 가입은 되돌리지 않고 기록만 남긴다.
+      try {
+        const res = await fetch("/api/notify/signup", { method: "POST" });
+        const out = (await res.json().catch(() => ({}))) as { sent?: boolean; reason?: string };
+        if (!res.ok || !out.sent) {
+          reportFailure("가입 알림 메일", out.reason ?? `HTTP ${res.status}`);
+        }
+      } catch (e) {
+        reportFailure("가입 알림 메일", e instanceof Error ? e.message : String(e));
+      }
+
       await supabase.auth.signOut();
       suppressAuthEvent.current = false;
+    } else {
+      // 이메일 인증이 켜져 있으면 가입 직후 세션이 없어 위 알림을 부를 수
+      // 없다. 그 상태로 조용히 넘어가면 운영자는 가입이 들어온 줄 모른다.
+      // 설정을 바꾼 사람이 알 수 있게 남긴다.
+      reportFailure("가입 알림 메일", "가입 직후 세션이 없어 운영자 알림을 보내지 못했습니다(이메일 인증 켜짐).");
     }
 
     return { needsEmailConfirmation: !signUpData.session, licenseError };
