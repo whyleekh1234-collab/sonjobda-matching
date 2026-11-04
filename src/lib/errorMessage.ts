@@ -60,8 +60,20 @@ export function loadFailed(
   return `${what}${eul(what)} 불러오지 못했습니다. ${hint} 새로고침해도 같으면 알려주세요.`;
 }
 
+// 검색 로봇과 미리보기 수집기. 이들은 화면을 읽다가 요청을 끊거나 막아서
+// "Failed to fetch"를 남기는데, 사람이 겪은 고장이 아니다. 빙 로봇 한 번에
+// 실패 기록의 빨간 배지가 떴다. 그런 것이 쌓이면 진짜 오류를 놓친다.
+//
+// "bot"이 들어간 것을 다 거르지는 않는다. CUBOT처럼 이름에 bot이 든 휴대폰이
+// 있어서, 그 사용자의 오류까지 사라진다. 이름을 적거나 로봇이 스스로 밝히는
+// 형식("compatible; 이름bot")만 본다. 카카오톡·네이버 앱 안의 브라우저는 사람이
+// 쓰는 것이므로 여기 걸리지 않는다.
+const BOT =
+  /googlebot|adsbot|mediapartners-google|google-inspectiontool|bingpreview|yeti\/|daumoa|facebookexternalhit|kakaotalk-scrap|slackbot|twitterbot|headlesschrome|lighthouse|spider|crawler|compatible;\s*[\w-]*bot\b/i;
+
 export function reportFailure(place: string, message: string) {
   if (typeof window === "undefined") return;
+  if (BOT.test(navigator.userAgent)) return;
 
   void (async () => {
     try {
