@@ -126,8 +126,10 @@ export const EXTRA_FIELDS: Record<string, ExtraField[]> = {
     { key: "lead_time", label: "평균 납기", type: "text", placeholder: "예: 발주 후 5영업일" },
   ],
   "마케팅 대행": [
+    // 의뢰서의 마케팅 유형(lib/marketingSpec.ts)과 같은 이름을 쓴다. 개편 전에
+    // 고른 값(CSO 등)은 extra에 그대로 남는다 — 지우지 않는다.
     { key: "mkt_types", label: "수행 가능 유형", type: "multi",
-      options: ["심포지엄/세미나", "웨비나", "학회 부스", "CSO(영업대행)", "환자유치 프로그램", "데이터 구독", "디지털 마케팅"] },
+      options: ["웨비나", "오프라인 심포지엄", "소규모 미팅(ABM·RTM)", "학회 부스 운영", "환자 지원 프로그램(PSP·PAP)", "디지털 마케팅"] },
     { key: "annual_events", label: "연간 행사 수행 건수", type: "number" },
   ],
   "기업보험": [

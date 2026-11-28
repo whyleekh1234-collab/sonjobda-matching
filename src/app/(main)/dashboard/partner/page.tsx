@@ -27,18 +27,22 @@ import CompanyLogo from "@/components/CompanyLogo";
 import { toast } from "@/components/ui/Toast";
 import { userMessage, loadFailed, reportFailure } from "@/lib/errorMessage";
 import { confirmDialog } from "@/components/ui/Confirm";
+import {
+  MARKETING_TYPES as SPEC_TYPES,
+  LEGACY_MARKETING_LABELS,
+  marketingTypesOf,
+  marketingTypeLabel,
+} from "@/lib/marketingSpec";
 
-// request/new의 marketingTypeOptions와 같은 키를 쓴다.
-const MARKETING_TYPES = [
+// 의뢰서가 쓰는 유형 목록(lib/marketingSpec.ts)을 그대로 쓴다. 따로 적어
+// 두면 한쪽만 고쳐져 새 유형 의뢰가 필터에 안 잡힌다.
+//
+// 개편 전 유형(CSO 등)도 뒤에 붙인다. 그 유형 의뢰가 남아 있을 때만
+// 보이고(건수 0이면 숨긴다), 새 의뢰에서는 고를 수 없다.
+const MARKETING_FILTERS = [
   { key: "all", label: "전체" },
-  { key: "symposium", label: "심포지엄/세미나" },
-  { key: "webinar", label: "웨비나" },
-  { key: "booth", label: "학회 부스" },
-  { key: "cso", label: "CSO" },
-  { key: "patient", label: "환자유치" },
-  { key: "data", label: "데이터 구독" },
-  { key: "digital", label: "디지털" },
-  { key: "other", label: "기타" },
+  ...SPEC_TYPES.map((t) => ({ key: t.key, label: t.short })),
+  ...Object.entries(LEGACY_MARKETING_LABELS).map(([key, label]) => ({ key, label })),
 ];
 
 export default function PartnerDashboard() {
@@ -308,10 +312,13 @@ export default function PartnerDashboard() {
   );
 
   // 필터링 ("마감" 탭은 closedRequests, 나머지는 열린 의뢰를 견적상태별로)
-  // 마케팅 대행은 한 분야 안에 심포지엄·웨비나·CSO·환자유치처럼 서로 다른
+  // 마케팅 대행은 한 분야 안에 심포지엄·웨비나·학회 부스·환자 지원처럼 서로 다른
   // 업종이 섞여 있다. 분야를 쪼개는 대신 화면에서 유형으로 걸러 준다.
   // 마케팅 의뢰가 하나도 없으면 칩 자체를 안 보여준다.
-  const mktTypeOf = (r: MatchRequest) => String((r.formData as Record<string, unknown> | undefined)?.mktType ?? "");
+  // 한 의뢰가 여러 유형을 가질 수 있다. 고른 유형 중 하나라도 맞으면 걸린다.
+  const mktTypesOfReq = (r: MatchRequest) => marketingTypesOf(r.formData);
+  const hasMktType = (r: MatchRequest, key: string) =>
+    r.category === "마케팅 대행" && mktTypesOfReq(r).includes(key);
   const hasMarketing = requests.some((r) => r.category === "마케팅 대행");
 
   // "전체"는 말 그대로 전부여야 한다. 마감된 의뢰를 빼고 세면 신규·검토중
@@ -326,7 +333,7 @@ export default function PartnerDashboard() {
           ? openRequests.filter(isSubmitted)
           : openRequests.filter((r) => getMyQuoteStatus(r) === filterStatus)
   )
-    .filter((r) => mktFilter === "all" || (r.category === "마케팅 대행" && mktTypeOf(r) === mktFilter))
+    .filter((r) => mktFilter === "all" || hasMktType(r, mktFilter))
     .filter((r) => {
       // 의뢰가 쌓이면 상태 탭만으로는 찾을 수가 없다. 제목·의뢰번호·분야를
       // 한 칸으로 훑는다. 의뢰사명은 매칭 전까지 비공개라 검색 대상에서
@@ -359,7 +366,7 @@ export default function PartnerDashboard() {
   // 목록이 비는 일이 있었다. 숫자와 목록이 다른 것을 세면 사용자는 화면이
   // 고장 난 줄 안다.
   const matchesSide = (r: MatchRequest) => {
-    if (mktFilter !== "all" && !(r.category === "마케팅 대행" && mktTypeOf(r) === mktFilter)) return false;
+    if (mktFilter !== "all" && !hasMktType(r, mktFilter)) return false;
     const q = searchTerm.trim().toLowerCase();
     if (!q) return true;
     return [r.title, r.requestCode, r.category].some((v) => String(v ?? "").toLowerCase().includes(q));
@@ -623,10 +630,10 @@ export default function PartnerDashboard() {
                     mktFilter === "all" ? "border-border text-foreground/60" : "border-primary bg-primary/5 font-medium text-primary"
                   }`}
                 >
-                  {MARKETING_TYPES.map((t) => {
+                  {MARKETING_FILTERS.map((t) => {
                     const count = t.key === "all"
                       ? requests.filter((r) => r.category === "마케팅 대행").length
-                      : requests.filter((r) => r.category === "마케팅 대행" && mktTypeOf(r) === t.key).length;
+                      : requests.filter((r) => hasMktType(r, t.key)).length;
                     if (t.key !== "all" && count === 0) return null;
                     return (
                       <option key={t.key} value={t.key}>
@@ -689,8 +696,8 @@ export default function PartnerDashboard() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-lg bg-muted px-2 py-0.5 text-xs font-medium text-foreground/60">
                           {req.category}
-                          {req.category === "마케팅 대행" && mktTypeOf(req) && (
-                            <span className="text-foreground/60"> · {MARKETING_TYPES.find((t) => t.key === mktTypeOf(req))?.label ?? mktTypeOf(req)}</span>
+                          {req.category === "마케팅 대행" && mktTypesOfReq(req).length > 0 && (
+                            <span className="text-foreground/60"> · {mktTypesOfReq(req).map(marketingTypeLabel).join(", ")}</span>
                           )}
                         </span>
                         {shortlisted && (

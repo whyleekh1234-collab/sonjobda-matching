@@ -94,7 +94,7 @@ export default function PartnerGuidePage() {
               ["기업보험", "책임·생산물·임상시험 보험"],
               ["소모품 공급", "인쇄물·연구용 키트 등"],
               ["원료·첨가제 공급", "원료의약품·부형제 등"],
-              ["마케팅 대행", "심포지엄·웨비나·CSO 등"],
+              ["마케팅 대행", "심포지엄·웨비나·학회 부스 등"],
             ].map(([name, desc]) => (
               <li key={name} className="rounded-lg border border-border bg-surface px-4 py-3">
                 <p className="text-sm font-semibold text-foreground">{name}</p>

@@ -295,7 +295,7 @@ export default function ServicesSection() {
                     { icon: ShieldCheck, label: "기업보험", desc: "책임/생산물/단체보험 등" },
                     { icon: Package, label: "소모품 공급", desc: "인쇄물/키트" },
                     { icon: FlaskRound, label: "원료·첨가제 공급", desc: "원료의약품/부형제 등" },
-                    { icon: Megaphone, label: "마케팅 대행", desc: "심포지엄/웨비나/CSO 등" },
+                    { icon: Megaphone, label: "마케팅 대행", desc: "심포지엄/웨비나/학회 부스 등" },
                   ].map((cat) => {
                     const Icon = cat.icon;
                     return (

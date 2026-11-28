@@ -9,6 +9,16 @@ import { createRequest, updateRequest, getRequest, getCompanyPartnerCategories }
 import { toast } from "@/components/ui/Toast";
 import { userMessage } from "@/lib/errorMessage";
 import { confirmDialog } from "@/components/ui/Confirm";
+import MarketingFields from "@/components/request/MarketingFields";
+import {
+  MARKETING_TYPES,
+  marketingDescriptionLines,
+  marketingSummary,
+  marketingTasks,
+  marketingTypeLabel,
+  validateMarketing,
+  type MarketingAnswers,
+} from "@/lib/marketingSpec";
 
 const serviceTypes = [
   { id: "cro", label: "CRO", desc: "임상시험 수탁기관 매칭", icon: "M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" },
@@ -18,7 +28,7 @@ const serviceTypes = [
   { id: "insurance", label: "기업보험", desc: "책임보험/생산물보험/단체보험 등", icon: "M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" },
   { id: "supply", label: "소모품 공급", desc: "인쇄물/연구용 키트 등 소모품 공급업체 매칭", icon: "M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" },
   { id: "material", label: "원료·첨가제 공급", desc: "원료의약품/부형제/식품·화장품 원료 등", icon: "M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c.251.023.501.05.75.082M9.75 3.104a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" },
-  { id: "marketing", label: "마케팅 대행", desc: "심포지엄/웨비나/CSO/환자유치 프로그램 등", icon: "M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 001.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 010 3.46" },
+  { id: "marketing", label: "마케팅 대행", desc: "심포지엄/웨비나/학회 부스/환자 지원 프로그램 등", icon: "M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 001.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 010 3.46" },
 ];
 
 const categoryOptions = [
@@ -257,79 +267,8 @@ const CATEGORY_TO_TYPE: Record<string, string> = {
   "원료·첨가제 공급": "material", "마케팅 대행": "marketing",
 };
 
-// 마케팅 대행 유형
-const marketingTypeOptions = [
-  { value: "symposium", label: "심포지엄/세미나" },
-  { value: "webinar", label: "웨비나" },
-  { value: "booth", label: "학회 부스 운영" },
-  { value: "cso", label: "CSO(영업대행)" },
-  { value: "patient", label: "환자유치 프로그램" },
-  { value: "data", label: "데이터 구독" },
-  { value: "digital", label: "디지털 마케팅" },
-  { value: "other", label: "기타" },
-];
-
-// 마케팅 대행 위탁업무 (심포지엄/세미나, 학회 부스, 디지털, 기타)
-const marketingTaskOptions = [
-  "기획/운영 (Planning & Management)",
-  "디자인 (시안/아트워크)",
-  "제작물 (배너/X-banner/현수막 등)",
-  "인쇄물 (초청장/자료집/명찰 등)",
-  "장비 대여 (프린터/노트북/모니터/촬영장비)",
-  "TM/SMS (참석자 모집·안내)",
-  "인력 파견 (PM/진행요원)",
-  "행사장 섭외 (대관/F&B/숙박)",
-  "기념품",
-  "택배/물류",
-];
-
-// CSO(영업대행) 위탁업무
-const csoTaskOptions = [
-  "거래처 개발/관리",
-  "처방 분석/리포팅",
-  "설명회/심포지엄 지원",
-];
-
-// 웨비나 위탁업무. 오프라인 행사와 달리 장소·장비 대신 플랫폼·송출이 핵심이다.
-const webinarTaskOptions = [
-  "기획/운영 (연자 섭외·프로그램 구성)",
-  "플랫폼 세팅 (화상회의/자체 플랫폼)",
-  "송출/기술 지원 (스튜디오·촬영·음향)",
-  "디자인 (초청장/슬라이드 템플릿)",
-  "TM/SMS/이메일 (참석자 모집·안내)",
-  "사전등록 페이지 제작",
-  "녹화/편집 (다시보기 제공)",
-  "Q&A·설문 운영",
-  "참석 데이터 리포팅",
-];
-
-// 환자유치 프로그램 위탁업무. 병의원 대상으로 환자 모집·관리를 대행하는 일.
-const patientTaskOptions = [
-  "프로그램 기획 (대상 질환·목표 설정)",
-  "온라인 광고 운영 (검색/SNS/디스플레이)",
-  "콘텐츠 제작 (블로그/영상/카드뉴스)",
-  "랜딩페이지/예약 시스템 제작",
-  "콜센터/상담 운영",
-  "환자 DB 관리 (리마인드·재방문)",
-  "제휴 채널 개발 (커뮤니티/기업/보험)",
-  "성과 분석/리포팅 (유입·전환)",
-];
-
-// 데이터 구독 위탁업무. 처방·매출 데이터를 사서 보는 일이라 행사 대행과는
-// 결이 다르다. 파트너는 데이터 벤더나 그 리셀러다.
-const dataTaskOptions = [
-  "처방 / 매출 / 유통 데이터 구독",
-  "시장 분석 리포트 (시장 규모·경쟁 현황)",
-];
-
-// 마케팅 유형에 따라 위탁업무 목록이 달라진다.
-function marketingTasksFor(mktType: string) {
-  if (mktType === "cso") return csoTaskOptions;
-  if (mktType === "webinar") return webinarTaskOptions;
-  if (mktType === "patient") return patientTaskOptions;
-  if (mktType === "data") return dataTaskOptions;
-  return marketingTaskOptions;
-}
+// 마케팅 대행의 유형과 유형별 질문은 lib/marketingSpec.ts에 있다. 위탁업무
+// 체크박스 대신 유형마다 「의뢰 범위」를 물어 그것을 위탁업무로 쓴다.
 
 // 소모품 공급 유형
 const supplyTypeOptions = [
@@ -614,15 +553,15 @@ function NewRequestForm() {
       ? supplyTaskOptions
       : supplyTaskOptions.filter((t) => t !== "인쇄물 제작 (ICF/CRF/라벨/스티커 등)");
 
-  // 마케팅 대행 추가 정보
-  const [mktType, setMktType] = useState("");
-  const [mktIngredientName, setMktProductName] = useState("");
-  const [mktEventName, setMktEventName] = useState("");
-  const [mktEventDate, setMktEventDate] = useState("");
-  const [mktAttendees, setMktAttendees] = useState("");
-  const [mktVenue, setMktVenue] = useState("");
-  const [mktNeedStay, setMktNeedStay] = useState("");
-  const [mktNeedFnb, setMktNeedFnb] = useState("");
+  // 마케팅 대행: 고른 유형들과 유형별 답
+  const [mktTypes, setMktTypes] = useState<string[]>([]);
+  const [mktAnswers, setMktAnswers] = useState<MarketingAnswers>({});
+  // 마케팅은 위탁업무 체크박스를 따로 두지 않는다. 유형마다 묻는 「의뢰 범위」가
+  // 곧 위탁업무다. 견적서 업무범위와 "위탁업무를 하나 이상" 검사가 tasks를
+  // 보므로 거기에 그대로 옮겨 둔다.
+  useEffect(() => {
+    if (serviceType === "marketing") setTasks(marketingTasks(mktTypes, mktAnswers));
+  }, [serviceType, mktTypes, mktAnswers]);
   // Step 3
   const [budget, setBudget] = useState("");
   const [priority, setPriority] = useState("normal");
@@ -649,7 +588,7 @@ function NewRequestForm() {
     matKind, matName, matGrade, matQty, matDeliveryDate, matDocs,
     raProductInfo, raDeviceGrade, raDrugType,
     supplyType, supplyQty, supplyDeliveryDate, supplyDeliveryMethod, printClinicalCode, printSites, printItems, printDeliveryAddress,
-    mktType, mktIngredientName, mktEventName, mktEventDate, mktAttendees, mktVenue, mktNeedStay, mktNeedFnb,
+    mktTypes, mktAnswers,
     monitoringCount, budget, priority, startDate, additionalNotes, taskDetails,
   }), [step, serviceType, projectName, productCategory, tasks, phase, trialPurpose, raProductInfo, raDeviceGrade, monitoringCount,
     indication, trialPhase, subjectCount, siteCount, enrollmentPeriod, treatmentPeriod, crfType, crfPages,
@@ -659,7 +598,7 @@ function NewRequestForm() {
     insIndication, insTrialPhase, insSubjectCount, insSiteNames, insurancePeriod, subjectType, compensationPerPerson, compensationTotal, preferredInsurers, insContractorType, insContractorId,
     matKind, matName, matGrade, matQty, matDeliveryDate, matDocs,
     supplyType, supplyQty, supplyDeliveryDate, supplyDeliveryMethod, printClinicalCode, printSites, printItems, printDeliveryAddress,
-    mktType, mktIngredientName, mktEventName, mktEventDate, mktAttendees, mktVenue, mktNeedStay, mktNeedFnb,
+    mktTypes, mktAnswers,
     budget, priority, startDate, additionalNotes, taskDetails]);
 
   const saveDraft = () => {
@@ -745,15 +684,14 @@ function NewRequestForm() {
     setPrintSites((data.printSites as string) || "");
     setPrintItems((data.printItems as string[]) || []);
     setPrintDeliveryAddress((data.printDeliveryAddress as string) || "");
-    // 마케팅
-    setMktType((data.mktType as string) || "");
-    setMktProductName((data.mktIngredientName as string) || "");
-    setMktEventName((data.mktEventName as string) || "");
-    setMktEventDate((data.mktEventDate as string) || "");
-    setMktAttendees((data.mktAttendees as string) || "");
-    setMktVenue((data.mktVenue as string) || "");
-    setMktNeedStay((data.mktNeedStay as string) || "");
-    setMktNeedFnb((data.mktNeedFnb as string) || "");
+    // 마케팅. 2026-11 개편 전 의뢰서는 mktType 하나만 문자열로 들고 있다.
+    // 지금도 고를 수 있는 유형이면 그대로 살리고, 없어진 유형(CSO 등)은 비운다 —
+    // 고칠 때 새 유형을 다시 고르게 된다.
+    const savedTypes = Array.isArray(data.mktTypes)
+      ? (data.mktTypes as string[])
+      : data.mktType ? [String(data.mktType)] : [];
+    setMktTypes(savedTypes.filter((k) => MARKETING_TYPES.some((t) => t.key === k)));
+    setMktAnswers((data.mktAnswers as MarketingAnswers) || {});
     setMonitoringCount((data.monitoringCount as string) || "");
     setAdditionalNotes((data.additionalNotes as string) || "");
     setTaskDetails((data.taskDetails as Record<string, string[]>) || {});
@@ -888,10 +826,8 @@ function NewRequestForm() {
         if (!supplyType) return "공급 유형을 선택해주세요.";
         if (!supplyQty.trim()) return "납품 수량을 입력해주세요.";
       } else if (serviceType === "marketing") {
-        if (!mktType) return "마케팅 유형을 선택해주세요.";
-        if (!mktIngredientName.trim()) return "성분명을 입력해주세요.";
-        if ((mktType === "symposium" || mktType === "booth") && !mktEventName.trim()) return "행사명을 입력해주세요.";
-        if ((mktType === "symposium" || mktType === "booth") && !mktAttendees.trim()) return "예상 참석자 수를 입력해주세요.";
+        const err = validateMarketing(mktTypes, mktAnswers);
+        if (err) return err;
       } else {
         if (!productCategory) return "구분을 선택해주세요.";
         if (!phase) return "단계를 선택해주세요.";
@@ -930,7 +866,7 @@ function NewRequestForm() {
         serviceType === "cmo-cdmo"
           ? `구분: ${cmoCategoryOptions.find((c) => c.value === cmoCategory)?.label || "-"}`
           : serviceType === "marketing"
-          ? `마케팅 유형: ${marketingTypeOptions.find((o) => o.value === mktType)?.label || "-"}`
+          ? `마케팅 유형: ${mktTypes.map(marketingTypeLabel).join(", ") || "-"}`
           : serviceType === "supply"
           ? `공급 유형: ${supplyTypeOptions.find((o) => o.value === supplyType)?.label || "-"}`
           : `구분: ${categoryOptions.find((c) => c.value === productCategory)?.label || "-"}`,
@@ -996,14 +932,8 @@ function NewRequestForm() {
           printItems.length > 0 ? `인쇄 품목: ${printItems.join(", ")}` : "",
           printDeliveryAddress ? `배송 장소: ${printDeliveryAddress}` : "",
         ] : serviceType === "marketing" ? [
-          mktType ? `마케팅 유형: ${marketingTypeOptions.find((o) => o.value === mktType)?.label}` : "",
-          mktIngredientName ? `성분명: ${mktIngredientName}` : "",
-          mktEventName ? `행사명: ${mktEventName}` : "",
-          mktEventDate ? `행사 희망 일정: ${mktEventDate}` : "",
-          mktAttendees ? `예상 참석자: ${mktAttendees}명` : "",
-          mktVenue ? `희망 장소: ${mktVenue}` : "",
-          mktNeedStay ? `숙박: ${mktNeedStay === "yes" ? "필요" : "불필요"}` : "",
-          mktNeedFnb ? `F&B: ${mktNeedFnb === "yes" ? "필요" : "불필요"}` : "",
+          // 유형 이름은 첫 줄에 이미 나갔다. 여기서는 유형별 답만 묶어 적는다.
+          ...marketingDescriptionLines(mktTypes, mktAnswers),
         ] : [
           phase ? `단계: ${phaseOptions.find((p) => p.value === phase)?.label}` : "",
         ]),
@@ -1704,71 +1634,12 @@ function NewRequestForm() {
                     </div>
                   </>
                 ) : serviceType === "marketing" ? (
-                  <>
-                    <div>
-                      <label className="block text-sm font-medium text-foreground">마케팅 유형 *</label>
-                      <select value={mktType} onChange={(e) => { setMktType(e.target.value); setTasks([]); }}
-                        className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary">
-                        <option value="">유형 선택</option>
-                        {marketingTypeOptions.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-foreground">성분명 *</label>
-                      <input type="text" value={mktIngredientName} onChange={(e) => setMktProductName(e.target.value)}
-                        placeholder="예: Amlodipine" className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
-                    </div>
-                    {(mktType === "symposium" || mktType === "booth") && (
-                      <>
-                        <div>
-                          <label className="block text-sm font-medium text-foreground">행사명 *</label>
-                          <input type="text" value={mktEventName} onChange={(e) => setMktEventName(e.target.value)}
-                            placeholder="예: 2026 MachKhan Symposium" className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
-                        </div>
-                        <div className="grid grid-cols-2 gap-3">
-                          <div>
-                            <label className="block text-sm font-medium text-foreground">행사 희망 일정</label>
-                            <input type="text" value={mktEventDate} onChange={(e) => setMktEventDate(e.target.value)}
-                              placeholder="예: 2026년 5월 중" className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
-                          </div>
-                          <div>
-                            <label className="block text-sm font-medium text-foreground">예상 참석자 수 *</label>
-                            <input type="text" inputMode="numeric" value={mktAttendees} onChange={(e) => setMktAttendees(e.target.value.replace(/\D/g, ""))}
-                              placeholder="예: 50" className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
-                          </div>
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium text-foreground">희망 장소/지역</label>
-                          <input type="text" value={mktVenue} onChange={(e) => setMktVenue(e.target.value)}
-                            placeholder="예: 서울 강남권 호텔" className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
-                        </div>
-                        <div className="grid grid-cols-2 gap-3">
-                          <div>
-                            <label className="block text-sm font-medium text-foreground">숙박 필요 여부</label>
-                            <div className="mt-2 flex gap-4">
-                              {[{ value: "yes", label: "필요" }, { value: "no", label: "불필요" }].map((opt) => (
-                                <label key={opt.value} className="flex cursor-pointer items-center gap-1.5">
-                                  <input type="radio" name="mktNeedStay" checked={mktNeedStay === opt.value} onChange={() => setMktNeedStay(opt.value)} className="h-4 w-4 accent-primary" />
-                                  <span className="text-sm text-foreground/70">{opt.label}</span>
-                                </label>
-                              ))}
-                            </div>
-                          </div>
-                          <div>
-                            <label className="block text-sm font-medium text-foreground">F&B 필요 여부</label>
-                            <div className="mt-2 flex gap-4">
-                              {[{ value: "yes", label: "필요" }, { value: "no", label: "불필요" }].map((opt) => (
-                                <label key={opt.value} className="flex cursor-pointer items-center gap-1.5">
-                                  <input type="radio" name="mktNeedFnb" checked={mktNeedFnb === opt.value} onChange={() => setMktNeedFnb(opt.value)} className="h-4 w-4 accent-primary" />
-                                  <span className="text-sm text-foreground/70">{opt.label}</span>
-                                </label>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      </>
-                    )}
-                  </>
+                  <MarketingFields
+                    types={mktTypes}
+                    answers={mktAnswers}
+                    onTypesChange={setMktTypes}
+                    onAnswersChange={setMktAnswers}
+                  />
                 ) : (
                   <div>
                     <label className="block text-sm font-medium text-foreground">구분 *</label>
@@ -1865,20 +1736,20 @@ function NewRequestForm() {
                   </>
                 )}
 
-                {/* 위탁업무 - 제일 하단 (보험 제외) */}
-                {serviceType !== "insurance" && <div>
+                {/* 위탁업무 - 제일 하단 (보험 제외). 마케팅은 유형마다 「의뢰 범위」로 묻는다. */}
+                {serviceType !== "insurance" && serviceType !== "marketing" && <div>
                   <div className="flex items-center justify-between">
                     <label className="block text-sm font-medium text-foreground">위탁업무 *</label>
                     <label className="flex cursor-pointer items-center gap-1.5">
                       <input type="checkbox"
-                        checked={(() => { const opts = serviceType === "cro" ? croTaskOptions : serviceType === "cmo-cdmo" ? cmoTaskOptions : serviceType === "smo" ? smoTaskOptions : serviceType === "insurance" ? insuranceTaskOptions : serviceType === "ra" ? (productCategory === "pharmaceutical" ? raPharmTaskOptions : raDeviceTaskOptions) : serviceType === "supply" ? supplyTasks : serviceType === "material" ? materialTaskOptions : serviceType === "marketing" ? marketingTasksFor(mktType) : generalTaskOptions; return opts.length > 0 && opts.every((t) => tasks.includes(t)); })()}
-                        onChange={() => { const opts = serviceType === "cro" ? croTaskOptions : serviceType === "cmo-cdmo" ? cmoTaskOptions : serviceType === "smo" ? smoTaskOptions : serviceType === "insurance" ? insuranceTaskOptions : serviceType === "ra" ? (productCategory === "pharmaceutical" ? raPharmTaskOptions : raDeviceTaskOptions) : serviceType === "supply" ? supplyTasks : serviceType === "material" ? materialTaskOptions : serviceType === "marketing" ? marketingTasksFor(mktType) : generalTaskOptions; const allSelected = opts.every((t) => tasks.includes(t)); setTasks(allSelected ? tasks.filter((t) => !opts.includes(t)) : [...new Set([...tasks, ...opts])]); }}
+                        checked={(() => { const opts = serviceType === "cro" ? croTaskOptions : serviceType === "cmo-cdmo" ? cmoTaskOptions : serviceType === "smo" ? smoTaskOptions : serviceType === "insurance" ? insuranceTaskOptions : serviceType === "ra" ? (productCategory === "pharmaceutical" ? raPharmTaskOptions : raDeviceTaskOptions) : serviceType === "supply" ? supplyTasks : serviceType === "material" ? materialTaskOptions : generalTaskOptions; return opts.length > 0 && opts.every((t) => tasks.includes(t)); })()}
+                        onChange={() => { const opts = serviceType === "cro" ? croTaskOptions : serviceType === "cmo-cdmo" ? cmoTaskOptions : serviceType === "smo" ? smoTaskOptions : serviceType === "insurance" ? insuranceTaskOptions : serviceType === "ra" ? (productCategory === "pharmaceutical" ? raPharmTaskOptions : raDeviceTaskOptions) : serviceType === "supply" ? supplyTasks : serviceType === "material" ? materialTaskOptions : generalTaskOptions; const allSelected = opts.every((t) => tasks.includes(t)); setTasks(allSelected ? tasks.filter((t) => !opts.includes(t)) : [...new Set([...tasks, ...opts])]); }}
                         className="h-4 w-4 rounded border-border accent-primary" />
                       <span className="text-xs font-medium text-primary">전체 선택</span>
                     </label>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-2">
-                    {(serviceType === "cro" ? croTaskOptions : serviceType === "cmo-cdmo" ? cmoTaskOptions : serviceType === "smo" ? smoTaskOptions : serviceType === "insurance" ? insuranceTaskOptions : serviceType === "ra" ? (productCategory === "pharmaceutical" ? raPharmTaskOptions : raDeviceTaskOptions) : serviceType === "supply" ? supplyTasks : serviceType === "material" ? materialTaskOptions : serviceType === "marketing" ? marketingTasksFor(mktType) : generalTaskOptions).map((task) => (
+                    {(serviceType === "cro" ? croTaskOptions : serviceType === "cmo-cdmo" ? cmoTaskOptions : serviceType === "smo" ? smoTaskOptions : serviceType === "insurance" ? insuranceTaskOptions : serviceType === "ra" ? (productCategory === "pharmaceutical" ? raPharmTaskOptions : raDeviceTaskOptions) : serviceType === "supply" ? supplyTasks : serviceType === "material" ? materialTaskOptions : generalTaskOptions).map((task) => (
                       <label key={task} className="flex cursor-pointer items-center gap-2">
                         <input type="checkbox" checked={tasks.includes(task)} onChange={() => toggleTask(task)}
                           className="h-4 w-4 rounded border-border accent-primary" />
@@ -2171,16 +2042,16 @@ function NewRequestForm() {
                   {serviceType === "marketing" && (
                     <div className="mt-4 rounded-lg bg-primary/5 p-4">
                       <h4 className="text-sm font-semibold text-foreground">마케팅 대행 세부 정보</h4>
-                      <div className="mt-2 grid grid-cols-2 gap-3 text-sm">
-                        <div><span className="text-foreground/60">마케팅 유형</span><p className="font-medium text-foreground">{marketingTypeOptions.find((o) => o.value === mktType)?.label || "-"}</p></div>
-                        <div><span className="text-foreground/60">성분명</span><p className="font-medium text-foreground">{mktIngredientName || "-"}</p></div>
-                        {mktEventName && <div><span className="text-foreground/60">행사명</span><p className="font-medium text-foreground">{mktEventName}</p></div>}
-                        {mktEventDate && <div><span className="text-foreground/60">행사 희망 일정</span><p className="font-medium text-foreground">{mktEventDate}</p></div>}
-                        {mktAttendees && <div><span className="text-foreground/60">예상 참석자</span><p className="font-medium text-foreground">{mktAttendees}명</p></div>}
-                        {mktVenue && <div><span className="text-foreground/60">희망 장소</span><p className="font-medium text-foreground">{mktVenue}</p></div>}
-                        {mktNeedStay && <div><span className="text-foreground/60">숙박</span><p className="font-medium text-foreground">{mktNeedStay === "yes" ? "필요" : "불필요"}</p></div>}
-                        {mktNeedFnb && <div><span className="text-foreground/60">F&B</span><p className="font-medium text-foreground">{mktNeedFnb === "yes" ? "필요" : "불필요"}</p></div>}
-                      </div>
+                      {marketingSummary(mktTypes, mktAnswers).map((s) => (
+                        <div key={s.key} className="mt-3">
+                          <p className="text-sm font-semibold text-primary">{s.label}</p>
+                          <div className="mt-1.5 grid grid-cols-1 gap-x-3 gap-y-2 text-sm sm:grid-cols-2">
+                            {s.rows.map((r) => (
+                              <div key={r.label}><span className="text-foreground/60">{r.label}</span><p className="font-medium text-foreground">{r.value}</p></div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   )}
                   {serviceType === "cmo-cdmo" && (
