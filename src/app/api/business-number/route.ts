@@ -148,7 +148,10 @@ export async function POST(request: NextRequest) {
       const { data: company } = await admin
         .from("companies")
         .select("id, name")
-        .eq("business_number", `${digits.slice(0, 3)}-${digits.slice(3, 5)}-${digits.slice(5)}`)
+        // 사업자등록번호는 숫자만 저장한다(51단계). 전에는 하이픈 형식으로만 찾아서,
+        // 숫자만으로 저장된 회사는 「이미 등록됨」이 안 떴다. 51단계 SQL이 돌기
+        // 전에도 맞도록 두 형식을 다 본다.
+        .in("business_number", [digits, `${digits.slice(0, 3)}-${digits.slice(3, 5)}-${digits.slice(5)}`])
         .maybeSingle();
       registered = company?.name ?? null;
 

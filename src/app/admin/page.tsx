@@ -345,6 +345,9 @@ export default function AdminDashboard() {
   const [sanctionHistory, setSanctionHistory] = useState<SanctionRow[]>([]);
   const [showAddAdmin, setShowAddAdmin] = useState(false);
   const [newAdmin, setNewAdmin] = useState({ name: "", email: "", password: "", mfaEmail: "" });
+  // 처리 중에는 「계정 만들기」를 다시 못 누르게 한다. 두 번 눌려 같은 요청이
+  // 동시에 두 번 가면, 두 번째가 같은 초대를 또 만들다 막혀 실패 기록이 남았다.
+  const [addingAdmin, setAddingAdmin] = useState(false);
   // 파트너사 초대. 기업보험처럼 스스로 가입하지 못하게 닫아 둔 분야는
   // 운영자가 넣어 주지 않으면 비어 있게 된다.
   const [showInvitePartner, setShowInvitePartner] = useState(false);
@@ -2546,7 +2549,10 @@ export default function AdminDashboard() {
 
             <div className="mt-5 flex gap-2">
               <button
+                disabled={addingAdmin}
                 onClick={async () => {
+                  if (addingAdmin) return;
+                  setAddingAdmin(true);
                   try {
                     const res = await fetch("/api/admin/operators", {
                       method: "POST",
@@ -2560,11 +2566,13 @@ export default function AdminDashboard() {
                     toast("운영자 계정을 만들었습니다.");
                   } catch (err) {
                     toast(err instanceof Error ? err.message : "만들지 못했습니다.");
+                  } finally {
+                    setAddingAdmin(false);
                   }
                 }}
-                className="flex-1 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
+                className="flex-1 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark disabled:opacity-60"
               >
-                계정 만들기
+                {addingAdmin ? "만드는 중…" : "계정 만들기"}
               </button>
               <button onClick={() => setShowAddAdmin(false)} className="rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground/60 transition-colors hover:bg-muted">
                 취소
