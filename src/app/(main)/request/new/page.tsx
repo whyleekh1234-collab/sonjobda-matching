@@ -10,6 +10,7 @@ import { toast } from "@/components/ui/Toast";
 import { userMessage } from "@/lib/errorMessage";
 import { confirmDialog } from "@/components/ui/Confirm";
 import MarketingFields from "@/components/request/MarketingFields";
+import { ChoiceCards, ChoiceChips } from "@/components/request/Choice";
 import {
   MARKETING_TYPES,
   marketingDescriptionLines,
@@ -31,13 +32,30 @@ const serviceTypes = [
   { id: "marketing", label: "마케팅 대행", desc: "심포지엄/웨비나/학회 부스/환자 지원 프로그램 등", icon: "M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 001.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 010 3.46" },
 ];
 
+// 큰 카드(ChoiceCards)에 붙는 아이콘. heroicons outline 경로다.
+const ICON = {
+  doc: "M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z",
+  building: "M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z",
+  users: "M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z",
+  shield: "M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z",
+  box: "M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z",
+  beaker: "M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c.251.023.501.05.75.082M9.75 3.104a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5",
+  heart: "M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z",
+  sparkles: "M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z",
+  chip: "M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 0 0 2.25-2.25V6.75a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 6.75v10.5a2.25 2.25 0 0 0 2.25 2.25Zm.75-12h9v9h-9v-9Z",
+  search: "m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z",
+  cube: "m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9",
+  home: "m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25",
+  grid: "M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z",
+};
+
 const categoryOptions = [
-  { value: "pharmaceutical", label: "의약품" },
-  { value: "medical-device", label: "의료기기" },
-  { value: "cosmetics", label: "화장품" },
-  { value: "health-food", label: "건강기능식품" },
-  { value: "ivd", label: "체외진단" },
-  { value: "other", label: "기타" },
+  { value: "pharmaceutical", label: "의약품", desc: "합성·바이오·개량신약 등", icon: ICON.beaker },
+  { value: "medical-device", label: "의료기기", desc: "1~4등급 의료기기", icon: ICON.chip },
+  { value: "cosmetics", label: "화장품", desc: "기능성·일반 화장품", icon: ICON.sparkles },
+  { value: "health-food", label: "건강기능식품", desc: "고시형·개별인정형 원료 제품", icon: ICON.heart },
+  { value: "ivd", label: "체외진단", desc: "체외진단 의료기기·시약", icon: ICON.search },
+  { value: "other", label: "기타", desc: "위에 없는 품목", icon: ICON.grid },
 ];
 
 // 구분별 임상시험 단계 옵션
@@ -103,11 +121,11 @@ const croTaskOptions = [
 
 // CMO/CDMO 구분
 const cmoCategoryOptions = [
-  { value: "bio", label: "바이오의약품" },
-  { value: "synthetic", label: "합성의약품" },
-  { value: "cgt", label: "세포·유전자치료제" },
-  { value: "api", label: "원료의약품(API)" },
-  { value: "other", label: "기타" },
+  { value: "bio", label: "바이오의약품", desc: "단백질·항체·백신 등", icon: ICON.beaker },
+  { value: "synthetic", label: "합성의약품", desc: "저분자 합성 의약품", icon: ICON.cube },
+  { value: "cgt", label: "세포·유전자치료제", desc: "세포치료제·유전자치료제", icon: ICON.sparkles },
+  { value: "api", label: "원료의약품(API)", desc: "완제품이 아닌 원료 생산", icon: ICON.box },
+  { value: "other", label: "기타", desc: "위에 없는 품목", icon: ICON.grid },
 ];
 
 // CMO/CDMO 생산 단계
@@ -193,14 +211,14 @@ const smoTaskDetailOptions: Record<string, string[]> = {
 // 하나가 되고, 그 경우에만 임상시험 특화 항목(적응증·단계·대상자 수 등)을
 // 묻는다. 책임보험을 드는 회사에 피험자 수를 물을 수는 없다.
 const insuranceKindOptions = [
-  { value: "clinical", label: "임상시험 보험" },
-  { value: "liability", label: "영업배상책임보험" },
-  { value: "product", label: "생산물배상책임보험" },
-  { value: "do", label: "임원배상책임보험 (D&O)" },
-  { value: "group", label: "단체상해·단체보험" },
-  { value: "property", label: "화재·재산종합보험" },
-  { value: "worker", label: "근로자재해보장보험" },
-  { value: "other", label: "기타" },
+  { value: "clinical", label: "임상시험 보험", desc: "피험자 손해 보상", icon: ICON.doc },
+  { value: "liability", label: "영업배상책임보험", desc: "영업 중 제3자 손해 배상", icon: ICON.building },
+  { value: "product", label: "생산물배상책임보험", desc: "제품 결함으로 인한 배상", icon: ICON.cube },
+  { value: "do", label: "임원배상책임보험 (D&O)", desc: "임원의 경영 판단 책임", icon: ICON.users },
+  { value: "group", label: "단체상해·단체보험", desc: "임직원 상해·질병 보장", icon: ICON.heart },
+  { value: "property", label: "화재·재산종합보험", desc: "사업장·재산 손해 보장", icon: ICON.home },
+  { value: "worker", label: "근로자재해보장보험", desc: "업무상 재해 보상", icon: ICON.shield },
+  { value: "other", label: "기타", desc: "그 밖의 기업보험", icon: ICON.grid },
 ];
 
 // 임상시험 보험 대상자 유형
@@ -216,19 +234,6 @@ const subjectTypeOptions = [
 const INSURER_OTHER = "기타";
 const insurerOptions = ["KB손해보험", "DB손해보험", "라이나", "메리츠화재", "삼성화재", "현대해상", INSURER_OTHER];
 
-// 기업보험 위탁업무. 임상시험 보험만의 항목(피험자 보상)은 남기되,
-// 기업보험 전반에 공통인 것들을 함께 둔다.
-const insuranceTaskOptions = [
-  "보험 가입",
-  "보험 설계·컨설팅",
-  "기존 보험 증권 검토·비교",
-  "보험금 청구 대행",
-  "보험 갱신",
-  "사고 처리 지원",
-  "피험자 보상 관리 (임상시험 보험)",
-  "기타",
-];
-
 // 원료·첨가제 공급 위탁업무
 const materialTaskOptions = [
   "원료 공급",
@@ -243,12 +248,12 @@ const materialTaskOptions = [
 
 // 원료 구분
 const materialKindOptions = [
-  { value: "api", label: "원료의약품 (API)" },
-  { value: "excipient", label: "부형제·첨가제" },
-  { value: "food", label: "식품첨가물·건기식 원료" },
-  { value: "cosmetic", label: "화장품 원료" },
-  { value: "reagent", label: "배지·시약" },
-  { value: "other", label: "기타" },
+  { value: "api", label: "원료의약품 (API)", desc: "의약품 유효성분", icon: ICON.beaker },
+  { value: "excipient", label: "부형제·첨가제", desc: "제형에 쓰는 첨가 원료", icon: ICON.cube },
+  { value: "food", label: "식품첨가물·건기식 원료", desc: "식품·건강기능식품용", icon: ICON.heart },
+  { value: "cosmetic", label: "화장품 원료", desc: "화장품 배합 원료", icon: ICON.sparkles },
+  { value: "reagent", label: "배지·시약", desc: "세포 배양·시험용", icon: ICON.search },
+  { value: "other", label: "기타", desc: "위에 없는 원료", icon: ICON.grid },
 ];
 
 // 원료 등급
@@ -272,10 +277,10 @@ const CATEGORY_TO_TYPE: Record<string, string> = {
 
 // 소모품 공급 유형
 const supplyTypeOptions = [
-  { value: "print", label: "인쇄물 제작 (ICF/CRF/라벨 등)" },
-  { value: "kit", label: "연구용 키트 (채혈/검체 등)" },
-  { value: "device", label: "의료기기/소모품" },
-  { value: "other", label: "기타" },
+  { value: "print", label: "인쇄물 제작 (ICF/CRF/라벨 등)", desc: "동의서·증례기록서·라벨 인쇄", icon: ICON.doc },
+  { value: "kit", label: "연구용 키트 (채혈/검체 등)", desc: "채혈·검체 키트 제작", icon: ICON.beaker },
+  { value: "device", label: "의료기기/소모품", desc: "임상·연구용 소모품 공급", icon: ICON.box },
+  { value: "other", label: "기타", desc: "위에 없는 공급 품목", icon: ICON.grid },
 ];
 
 // 소모품 공급 납품 방식
@@ -1139,30 +1144,15 @@ function NewRequestForm() {
                   <>
                     <div>
                       <label className="block text-sm font-medium text-foreground">구분 *</label>
-                      <select value={cmoCategory} onChange={(e) => setCmoCategory(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary">
-                        <option value="">구분 선택</option>
-                        {cmoCategoryOptions.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-                      </select>
+                      <ChoiceCards options={cmoCategoryOptions} isSelected={(v) => cmoCategory === v} onPick={setCmoCategory} />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-foreground">생산 단계 *</label>
-                      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                        {cmoPhaseOptions.map((opt) => (
-                          <button key={opt.value} onClick={() => setCmoPhase(opt.value)}
-                            className={`rounded-lg border px-3 py-2 text-sm font-medium transition-all ${
-                              cmoPhase === opt.value ? "border-primary bg-primary/5 text-primary" : "border-border text-foreground/60 hover:border-foreground/30"
-                            }`}>{opt.label}</button>
-                        ))}
-                      </div>
+                      <ChoiceChips options={cmoPhaseOptions} isSelected={(v) => cmoPhase === v} onPick={setCmoPhase} />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-foreground">제형 *</label>
-                      <select value={formulation} onChange={(e) => setFormulation(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary">
-                        <option value="">제형 선택</option>
-                        {formulationOptions.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-                      </select>
+                      <ChoiceChips options={formulationOptions} isSelected={(v) => formulation === v} onPick={setFormulation} />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
@@ -1178,44 +1168,26 @@ function NewRequestForm() {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-foreground">GMP 인증 요구사항</label>
-                      <div className="mt-2 flex flex-wrap gap-3">
-                        {gmpOptions.map((gmp) => (
-                          <label key={gmp} className="flex cursor-pointer items-center gap-2">
-                            <input type="checkbox" checked={gmpRequirements.includes(gmp)}
-                              onChange={() => setGmpRequirements((prev) => prev.includes(gmp) ? prev.filter((g) => g !== gmp) : [...prev, gmp])}
-                              className="h-4 w-4 rounded border-border accent-primary" />
-                            <span className="text-sm text-foreground/70">{gmp}</span>
-                          </label>
-                        ))}
-                      </div>
+                      <ChoiceChips multi options={gmpOptions} isSelected={(g) => gmpRequirements.includes(g)}
+                        onPick={(g) => setGmpRequirements((prev) => prev.includes(g) ? prev.filter((x) => x !== g) : [...prev, g])} />
                     </div>
                   </>
                 ) : serviceType === "smo" ? (
                   <>
                     <div>
                       <label className="block text-sm font-medium text-foreground">구분 *</label>
-                      <select value={productCategory} onChange={(e) => { setProductCategory(e.target.value); setSmoTrialPhase(""); }}
-                        className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary">
-                        <option value="">구분 선택</option>
-                        {categoryOptions.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-                      </select>
+                      <ChoiceCards options={categoryOptions} isSelected={(v) => productCategory === v}
+                        onPick={(v) => { setProductCategory(v); setSmoTrialPhase(""); }} />
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-sm font-medium text-foreground">적응증 *</label>
-                        <input type="text" value={smoIndication} onChange={(e) => setSmoIndication(e.target.value)}
-                          placeholder="예: 고혈압, 당뇨" className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-foreground">임상시험 단계 *</label>
-                        <select value={smoTrialPhase} onChange={(e) => setSmoTrialPhase(e.target.value)}
-                          className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary">
-                          <option value="">선택</option>
-                          {getTrialPhaseOptions(productCategory).map((opt) => (
-                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                          ))}
-                        </select>
-                      </div>
+                    {/* 단계 버튼은 줄이 길어서 적응증과 한 줄에 나란히 두지 않는다. */}
+                    <div>
+                      <label className="block text-sm font-medium text-foreground">임상시험 단계 *</label>
+                      <ChoiceChips options={getTrialPhaseOptions(productCategory)} isSelected={(v) => smoTrialPhase === v} onPick={setSmoTrialPhase} />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-foreground">적응증 *</label>
+                      <input type="text" value={smoIndication} onChange={(e) => setSmoIndication(e.target.value)}
+                        placeholder="예: 고혈압, 당뇨" className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-foreground">실시기관 수 *</label>
@@ -1228,16 +1200,8 @@ function NewRequestForm() {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-foreground">기관 유형</label>
-                      <div className="mt-2 flex flex-wrap gap-3">
-                        {siteTypeOptions.map((opt) => (
-                          <label key={opt.value} className="flex cursor-pointer items-center gap-2">
-                            <input type="checkbox" checked={siteTypes.includes(opt.value)}
-                              onChange={() => setSiteTypes((prev) => prev.includes(opt.value) ? prev.filter((v) => v !== opt.value) : [...prev, opt.value])}
-                              className="h-4 w-4 rounded border-border accent-primary" />
-                            <span className="text-sm text-foreground/70">{opt.label}</span>
-                          </label>
-                        ))}
-                      </div>
+                      <ChoiceChips multi options={siteTypeOptions} isSelected={(v) => siteTypes.includes(v)}
+                        onPick={(v) => setSiteTypes((prev) => prev.includes(v) ? prev.filter((x) => x !== v) : [...prev, v])} />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
@@ -1264,16 +1228,7 @@ function NewRequestForm() {
                         보험을 고른 경우에만 임상 특화 항목을 묻는다. */}
                     <div>
                       <label className="block text-sm font-medium text-foreground">보험 종류 *</label>
-                      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                        {insuranceKindOptions.map((opt) => (
-                          <button key={opt.value} type="button" onClick={() => setInsKind(opt.value)}
-                            className={`rounded-lg border px-3 py-2 text-sm font-medium transition-all ${
-                              insKind === opt.value ? "border-primary bg-primary/5 text-primary" : "border-border text-foreground/60 hover:border-foreground/30"
-                            }`}>
-                            {opt.label}
-                          </button>
-                        ))}
-                      </div>
+                      <ChoiceCards options={insuranceKindOptions} isSelected={(v) => insKind === v} onPick={setInsKind} />
                     </div>
 
                     {insKind && insKind !== "clinical" && (
@@ -1288,17 +1243,9 @@ function NewRequestForm() {
                     {insKind && (
                       <div>
                         <label className="block text-sm font-medium text-foreground">선호 보험사 <span className="text-xs font-normal text-foreground/60">(최대 2개)</span></label>
-                        <div className="mt-2 flex flex-wrap gap-3">
-                          {insurerOptions.map((ins) => (
-                            <label key={ins} className="flex cursor-pointer items-center gap-2">
-                              <input type="checkbox" checked={preferredInsurers.includes(ins)}
-                                disabled={!preferredInsurers.includes(ins) && preferredInsurers.length >= 2}
-                                onChange={() => setPreferredInsurers((prev) => prev.includes(ins) ? prev.filter((i) => i !== ins) : [...prev, ins])}
-                                className="h-4 w-4 rounded border-border accent-primary disabled:opacity-30" />
-                              <span className={`text-sm ${!preferredInsurers.includes(ins) && preferredInsurers.length >= 2 ? "text-foreground/50" : "text-foreground/70"}`}>{ins}</span>
-                            </label>
-                          ))}
-                        </div>
+                        <ChoiceChips multi options={insurerOptions} isSelected={(ins) => preferredInsurers.includes(ins)}
+                          isDisabled={() => preferredInsurers.length >= 2}
+                          onPick={(ins) => setPreferredInsurers((prev) => prev.includes(ins) ? prev.filter((i) => i !== ins) : [...prev, ins])} />
                         {preferredInsurers.includes(INSURER_OTHER) && (
                           <input type="text" value={insurerOther} onChange={(e) => setInsurerOther(e.target.value)}
                             placeholder="원하시는 보험사를 적어주세요"
@@ -1311,28 +1258,17 @@ function NewRequestForm() {
                     <>
                     <div>
                       <label className="block text-sm font-medium text-foreground">구분 *</label>
-                      <select value={productCategory} onChange={(e) => { setProductCategory(e.target.value); setInsTrialPhase(""); }}
-                        className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary">
-                        <option value="">구분 선택</option>
-                        {categoryOptions.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-                      </select>
+                      <ChoiceCards options={categoryOptions} isSelected={(v) => productCategory === v}
+                        onPick={(v) => { setProductCategory(v); setInsTrialPhase(""); }} />
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-sm font-medium text-foreground">임상시험 단계 *</label>
-                        <select value={insTrialPhase} onChange={(e) => setInsTrialPhase(e.target.value)}
-                          className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary">
-                          <option value="">선택</option>
-                          {getTrialPhaseOptions(productCategory).map((opt) => (
-                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-foreground">적응증 *</label>
-                        <input type="text" value={insIndication} onChange={(e) => setInsIndication(e.target.value)}
-                          placeholder="예: 고혈압" className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
-                      </div>
+                    <div>
+                      <label className="block text-sm font-medium text-foreground">임상시험 단계 *</label>
+                      <ChoiceChips options={getTrialPhaseOptions(productCategory)} isSelected={(v) => insTrialPhase === v} onPick={setInsTrialPhase} />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-foreground">적응증 *</label>
+                      <input type="text" value={insIndication} onChange={(e) => setInsIndication(e.target.value)}
+                        placeholder="예: 고혈압" className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
@@ -1342,14 +1278,7 @@ function NewRequestForm() {
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-foreground">대상자 유형 *</label>
-                        <div className="mt-2 flex gap-4">
-                          {subjectTypeOptions.map((opt) => (
-                            <label key={opt.value} className="flex cursor-pointer items-center gap-1.5">
-                              <input type="radio" name="subjectType" checked={subjectType === opt.value} onChange={() => setSubjectType(opt.value)} className="h-4 w-4 accent-primary" />
-                              <span className="text-sm text-foreground/70">{opt.label}</span>
-                            </label>
-                          ))}
-                        </div>
+                        <ChoiceChips options={subjectTypeOptions} isSelected={(v) => subjectType === v} onPick={setSubjectType} />
                       </div>
                     </div>
                     <div>
@@ -1390,14 +1319,9 @@ function NewRequestForm() {
                             칸은 임상시험 보험에만 나왔다. */}
                         <div>
                           <label className="block text-sm font-medium text-foreground">계약자 *</label>
-                          <div className="mt-2 flex gap-4">
-                            {[{ value: "individual", label: "개인" }, { value: "corporation", label: "법인" }].map((opt) => (
-                              <label key={opt.value} className="flex cursor-pointer items-center gap-1.5">
-                                <input type="radio" name="insContractorType" checked={insContractorType === opt.value} onChange={() => { setInsContractorType(opt.value); setInsContractorId(""); }} className="h-4 w-4 accent-primary" />
-                                <span className="text-sm text-foreground/70">{opt.label}</span>
-                              </label>
-                            ))}
-                          </div>
+                          <ChoiceChips options={[{ value: "individual", label: "개인" }, { value: "corporation", label: "법인" }]}
+                            isSelected={(v) => insContractorType === v}
+                            onPick={(v) => { setInsContractorType(v); setInsContractorId(""); }} />
                         </div>
                         {insContractorType && (
                           <div>
@@ -1430,52 +1354,24 @@ function NewRequestForm() {
                   <>
                     <div>
                       <label className="block text-sm font-medium text-foreground">구분 *</label>
-                      <select value={productCategory} onChange={(e) => { setProductCategory(e.target.value); setRaDeviceGrade(""); setPhase(""); setRaDrugType(""); setTasks([]); setTaskDetails({}); }}
-                        className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary">
-                        <option value="">구분 선택</option>
-                        {categoryOptions.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-                      </select>
+                      <ChoiceCards options={categoryOptions} isSelected={(v) => productCategory === v}
+                        onPick={(v) => { setProductCategory(v); setRaDeviceGrade(""); setPhase(""); setRaDrugType(""); setTasks([]); setTaskDetails({}); }} />
                     </div>
                     {productCategory === "medical-device" && (
                       <div>
                         <label className="block text-sm font-medium text-foreground">등급 *</label>
-                        <select value={raDeviceGrade} onChange={(e) => setRaDeviceGrade(e.target.value)}
-                          className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary">
-                          <option value="">등급 선택</option>
-                          <option value="1등급">1등급</option>
-                          <option value="2등급">2등급</option>
-                          <option value="3등급">3등급</option>
-                          <option value="4등급">4등급</option>
-                        </select>
+                        <ChoiceChips options={["1등급", "2등급", "3등급", "4등급"]} isSelected={(v) => raDeviceGrade === v} onPick={setRaDeviceGrade} />
                       </div>
                     )}
                     {productCategory === "pharmaceutical" && (
                       <div>
                         <label className="block text-sm font-medium text-foreground">의약품 유형 *</label>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {raDrugTypeOptions.map((opt) => (
-                            <button key={opt.value} type="button" onClick={() => setRaDrugType(opt.value)}
-                              className={`rounded-lg border px-3 py-2 text-sm font-medium transition-all ${
-                                raDrugType === opt.value ? "border-primary bg-primary/5 text-primary" : "border-border text-foreground/60 hover:border-foreground/30"
-                              }`}>
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
+                        <ChoiceChips options={raDrugTypeOptions} isSelected={(v) => raDrugType === v} onPick={setRaDrugType} />
                       </div>
                     )}
                     <div>
                       <label className="block text-sm font-medium text-foreground">단계 *</label>
-                      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                        {getRaPhaseOptions(productCategory).map((opt) => (
-                          <button key={opt.value} type="button" onClick={() => setPhase(opt.value)}
-                            className={`rounded-lg border px-3 py-2 text-sm font-medium transition-all ${
-                              phase === opt.value ? "border-primary bg-primary/5 text-primary" : "border-border text-foreground/60 hover:border-foreground/30"
-                            }`}>
-                            {opt.label}
-                          </button>
-                        ))}
-                      </div>
+                      <ChoiceChips options={getRaPhaseOptions(productCategory)} isSelected={(v) => phase === v} onPick={setPhase} />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-foreground">제품 정보 *</label>
@@ -1488,11 +1384,8 @@ function NewRequestForm() {
                   <>
                     <div>
                       <label className="block text-sm font-medium text-foreground">공급 유형 *</label>
-                      <select value={supplyType} onChange={(e) => { const v = e.target.value; setSupplyType(v); const t = supplyTypeTask[v]; setTasks(t ? [t] : []); }}
-                        className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary">
-                        <option value="">유형 선택</option>
-                        {supplyTypeOptions.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-                      </select>
+                      <ChoiceCards options={supplyTypeOptions} isSelected={(v) => supplyType === v}
+                        onPick={(v) => { setSupplyType(v); const t = supplyTypeTask[v]; setTasks(t ? [t] : []); }} />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
@@ -1519,14 +1412,8 @@ function NewRequestForm() {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-foreground">납품 방식</label>
-                      <div className="mt-2 flex gap-4">
-                        {supplyDeliveryOptions.map((opt) => (
-                          <label key={opt.value} className="flex cursor-pointer items-center gap-1.5">
-                            <input type="radio" name="supplyDelivery" checked={supplyDeliveryMethod === opt.value} onChange={() => setSupplyDeliveryMethod(opt.value)} className="h-4 w-4 accent-primary" />
-                            <span className="text-sm text-foreground/70">{opt.label}</span>
-                          </label>
-                        ))}
-                      </div>
+                      <ChoiceChips options={[...supplyDeliveryOptions, { value: "", label: "선택 안 함" }]}
+                        isSelected={(v) => supplyDeliveryMethod === v} onPick={setSupplyDeliveryMethod} />
                     </div>
                     {supplyType === "print" && (
                       <>
@@ -1544,17 +1431,8 @@ function NewRequestForm() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-foreground">인쇄 품목 <span className="text-xs font-normal text-foreground/60">(복수 선택 가능)</span></label>
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {printItemOptions.map((item) => (
-                              <button key={item} type="button"
-                                onClick={() => setPrintItems((prev) => prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item])}
-                                className={`rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
-                                  printItems.includes(item) ? "border-primary bg-primary/5 text-primary" : "border-border text-foreground/60 hover:border-foreground/30"
-                                }`}>
-                                {item}
-                              </button>
-                            ))}
-                          </div>
+                          <ChoiceChips multi options={printItemOptions} isSelected={(item) => printItems.includes(item)}
+                            onPick={(item) => setPrintItems((prev) => prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item])} />
                         </div>
                       </>
                     )}
@@ -1577,16 +1455,7 @@ function NewRequestForm() {
                   <>
                     <div>
                       <label className="block text-sm font-medium text-foreground">원료 구분 *</label>
-                      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                        {materialKindOptions.map((opt) => (
-                          <button key={opt.value} type="button" onClick={() => setMatKind(opt.value)}
-                            className={`rounded-lg border px-3 py-2 text-sm font-medium transition-all ${
-                              matKind === opt.value ? "border-primary bg-primary/5 text-primary" : "border-border text-foreground/60 hover:border-foreground/30"
-                            }`}>
-                            {opt.label}
-                          </button>
-                        ))}
-                      </div>
+                      <ChoiceCards options={materialKindOptions} isSelected={(v) => matKind === v} onPick={setMatKind} />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-foreground">원료명 (성분명) *</label>
@@ -1597,21 +1466,18 @@ function NewRequestForm() {
                         CAS 번호나 규격이 있으면 함께 적어주세요. 정확할수록 맞는 공급처를 찾기 쉽습니다.
                       </p>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-sm font-medium text-foreground">필요 등급</label>
-                        <select value={matGrade} onChange={(e) => setMatGrade(e.target.value)}
-                          className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary">
-                          <option value="">등급 선택</option>
-                          {materialGradeOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-foreground">필요 수량 *</label>
-                        <input type="text" value={matQty} onChange={(e) => setMatQty(e.target.value)}
-                          placeholder="예: 100kg, 연간 2톤"
-                          className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
-                      </div>
+                    {/* 필요 등급은 고르지 않아도 된다. 버튼은 다시 눌러 끌 수 없으므로
+                        잘못 눌렀을 때 비울 수 있게 「선택 안 함」을 둔다. */}
+                    <div>
+                      <label className="block text-sm font-medium text-foreground">필요 등급</label>
+                      <ChoiceChips options={[...materialGradeOptions, { value: "", label: "선택 안 함" }]}
+                        isSelected={(v) => matGrade === v} onPick={setMatGrade} />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-foreground">필요 수량 *</label>
+                      <input type="text" value={matQty} onChange={(e) => setMatQty(e.target.value)}
+                        placeholder="예: 100kg, 연간 2톤"
+                        className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-foreground">납품 희망일</label>
@@ -1620,17 +1486,9 @@ function NewRequestForm() {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-foreground">필요 서류</label>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {["COA(시험성적서)", "MSDS", "DMF", "GMP 증명서", "원산지 증명", "샘플"].map((d) => (
-                          <button key={d} type="button"
-                            onClick={() => setMatDocs(matDocs.includes(d) ? matDocs.filter((x) => x !== d) : [...matDocs, d])}
-                            className={`rounded-lg border px-3 py-2 text-sm font-medium transition-all ${
-                              matDocs.includes(d) ? "border-primary bg-primary/5 text-primary" : "border-border text-foreground/60 hover:border-foreground/30"
-                            }`}>
-                            {d}
-                          </button>
-                        ))}
-                      </div>
+                      <ChoiceChips multi options={["COA(시험성적서)", "MSDS", "DMF", "GMP 증명서", "원산지 증명", "샘플"]}
+                        isSelected={(d) => matDocs.includes(d)}
+                        onPick={(d) => setMatDocs(matDocs.includes(d) ? matDocs.filter((x) => x !== d) : [...matDocs, d])} />
                     </div>
                   </>
                 ) : serviceType === "marketing" ? (
@@ -1643,49 +1501,29 @@ function NewRequestForm() {
                 ) : (
                   <div>
                     <label className="block text-sm font-medium text-foreground">구분 *</label>
-                    <select value={productCategory} onChange={(e) => { setProductCategory(e.target.value); setTrialPhase(""); }}
-                      className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary">
-                      <option value="">구분 선택</option>
-                      {categoryOptions.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-                    </select>
+                    <ChoiceCards options={categoryOptions} isSelected={(v) => productCategory === v}
+                      onPick={(v) => { setProductCategory(v); setTrialPhase(""); }} />
                   </div>
                 )}
 
                 {serviceType !== "cro" && serviceType !== "cmo-cdmo" && serviceType !== "smo" && serviceType !== "insurance" && serviceType !== "ra" && serviceType !== "supply" && serviceType !== "marketing" && (
                   <div>
                     <label className="block text-sm font-medium text-foreground">단계 *</label>
-                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      {phaseOptions.map((opt) => (
-                        <button key={opt.value} onClick={() => setPhase(opt.value)}
-                          className={`rounded-lg border px-3 py-2 text-sm font-medium transition-all ${
-                            phase === opt.value ? "border-primary bg-primary/5 text-primary" : "border-border text-foreground/60 hover:border-foreground/30"
-                          }`}>
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
+                    <ChoiceChips options={phaseOptions} isSelected={(v) => phase === v} onPick={setPhase} />
                   </div>
                 )}
 
                 {/* CRO 선택 시 임상시험 필드 */}
                 {serviceType === "cro" && (
                   <>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-sm font-medium text-foreground">적응증 *</label>
-                        <input type="text" value={indication} onChange={(e) => setIndication(e.target.value)}
-                          placeholder="예: 고혈압, 불면증" className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-foreground">임상시험 단계 *</label>
-                        <select value={trialPhase} onChange={(e) => setTrialPhase(e.target.value)}
-                          className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary">
-                          <option value="">선택</option>
-                          {getTrialPhaseOptions(productCategory).map((opt) => (
-                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                          ))}
-                        </select>
-                      </div>
+                    <div>
+                      <label className="block text-sm font-medium text-foreground">임상시험 단계 *</label>
+                      <ChoiceChips options={getTrialPhaseOptions(productCategory)} isSelected={(v) => trialPhase === v} onPick={setTrialPhase} />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-foreground">적응증 *</label>
+                      <input type="text" value={indication} onChange={(e) => setIndication(e.target.value)}
+                        placeholder="예: 고혈압, 불면증" className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
@@ -1718,14 +1556,7 @@ function NewRequestForm() {
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="block text-sm font-medium text-foreground">CRF 유형</label>
-                        <div className="mt-2 flex gap-4">
-                          {["eCRF", "pCRF", "N/A"].map((t) => (
-                            <label key={t} className="flex cursor-pointer items-center gap-1.5">
-                              <input type="radio" name="crfType" checked={crfType === t} onChange={() => setCrfType(t)} className="h-4 w-4 accent-primary" />
-                              <span className="text-sm text-foreground/70">{t}</span>
-                            </label>
-                          ))}
-                        </div>
+                        <ChoiceChips options={["eCRF", "pCRF", "N/A"]} isSelected={(t) => crfType === t} onPick={setCrfType} />
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-foreground">CRF 페이지 수</label>
@@ -1737,27 +1568,23 @@ function NewRequestForm() {
                 )}
 
                 {/* 위탁업무 - 제일 하단 (보험 제외). 마케팅은 유형마다 「의뢰 범위」로 묻는다. */}
-                {serviceType !== "insurance" && serviceType !== "marketing" && <div>
-                  <div className="flex items-center justify-between">
-                    <label className="block text-sm font-medium text-foreground">위탁업무 *</label>
-                    <label className="flex cursor-pointer items-center gap-1.5">
-                      <input type="checkbox"
-                        checked={(() => { const opts = serviceType === "cro" ? croTaskOptions : serviceType === "cmo-cdmo" ? cmoTaskOptions : serviceType === "smo" ? smoTaskOptions : serviceType === "insurance" ? insuranceTaskOptions : serviceType === "ra" ? (productCategory === "pharmaceutical" ? raPharmTaskOptions : raDeviceTaskOptions) : serviceType === "supply" ? supplyTasks : serviceType === "material" ? materialTaskOptions : generalTaskOptions; return opts.length > 0 && opts.every((t) => tasks.includes(t)); })()}
-                        onChange={() => { const opts = serviceType === "cro" ? croTaskOptions : serviceType === "cmo-cdmo" ? cmoTaskOptions : serviceType === "smo" ? smoTaskOptions : serviceType === "insurance" ? insuranceTaskOptions : serviceType === "ra" ? (productCategory === "pharmaceutical" ? raPharmTaskOptions : raDeviceTaskOptions) : serviceType === "supply" ? supplyTasks : serviceType === "material" ? materialTaskOptions : generalTaskOptions; const allSelected = opts.every((t) => tasks.includes(t)); setTasks(allSelected ? tasks.filter((t) => !opts.includes(t)) : [...new Set([...tasks, ...opts])]); }}
-                        className="h-4 w-4 rounded border-border accent-primary" />
-                      <span className="text-xs font-medium text-primary">전체 선택</span>
-                    </label>
-                  </div>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    {(serviceType === "cro" ? croTaskOptions : serviceType === "cmo-cdmo" ? cmoTaskOptions : serviceType === "smo" ? smoTaskOptions : serviceType === "insurance" ? insuranceTaskOptions : serviceType === "ra" ? (productCategory === "pharmaceutical" ? raPharmTaskOptions : raDeviceTaskOptions) : serviceType === "supply" ? supplyTasks : serviceType === "material" ? materialTaskOptions : generalTaskOptions).map((task) => (
-                      <label key={task} className="flex cursor-pointer items-center gap-2">
-                        <input type="checkbox" checked={tasks.includes(task)} onChange={() => toggleTask(task)}
-                          className="h-4 w-4 rounded border-border accent-primary" />
-                        <span className="text-sm text-foreground/70">{task}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>}
+                {serviceType !== "insurance" && serviceType !== "marketing" && (() => {
+                  const opts = serviceType === "cro" ? croTaskOptions : serviceType === "cmo-cdmo" ? cmoTaskOptions : serviceType === "smo" ? smoTaskOptions : serviceType === "ra" ? (productCategory === "pharmaceutical" ? raPharmTaskOptions : raDeviceTaskOptions) : serviceType === "supply" ? supplyTasks : serviceType === "material" ? materialTaskOptions : generalTaskOptions;
+                  const allSelected = opts.length > 0 && opts.every((t) => tasks.includes(t));
+                  return (
+                    <div>
+                      <div className="flex items-baseline justify-between gap-3">
+                        <label className="block text-sm font-medium text-foreground">위탁업무 *</label>
+                        <button type="button"
+                          onClick={() => setTasks(allSelected ? tasks.filter((t) => !opts.includes(t)) : [...new Set([...tasks, ...opts])])}
+                          className="text-xs font-medium text-primary hover:underline">
+                          {allSelected ? "전체 해제" : "전체 선택"}
+                        </button>
+                      </div>
+                      <ChoiceChips multi options={opts} isSelected={(t) => tasks.includes(t)} onPick={toggleTask} />
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           )}
@@ -1777,24 +1604,22 @@ function NewRequestForm() {
                         <label className="block text-sm font-medium text-foreground">위탁업무 세부 선택</label>
                         <p className="mt-0.5 text-xs text-foreground/60">선택한 위탁업무의 세부 항목을 체크해주세요</p>
                       </div>
-                      <label className="flex cursor-pointer items-center gap-1.5">
-                        <input type="checkbox"
-                          checked={(() => {
-                            const allOpts = { ...taskDetailOptions, ...cmoTaskDetailOptions, ...smoTaskDetailOptions, ...(productCategory === "pharmaceutical" ? raPharmTaskDetailOptions : raDeviceTaskDetailOptions) };
-                            const relevantTasks = tasks.filter((t) => allOpts[t]);
-                            return relevantTasks.length > 0 && relevantTasks.every((t) => { const opts = allOpts[t] || []; return opts.every((o) => (taskDetails[t] || []).includes(o)); });
-                          })()}
-                          onChange={() => {
-                            const allOpts = { ...taskDetailOptions, ...cmoTaskDetailOptions, ...smoTaskDetailOptions, ...(productCategory === "pharmaceutical" ? raPharmTaskDetailOptions : raDeviceTaskDetailOptions) };
-                            const relevantTasks = tasks.filter((t) => allOpts[t]);
-                            const allSelected = relevantTasks.every((t) => { const opts = allOpts[t] || []; return opts.every((o) => (taskDetails[t] || []).includes(o)); });
-                            const updated: Record<string, string[]> = { ...taskDetails };
-                            relevantTasks.forEach((t) => { updated[t] = allSelected ? [] : [...(allOpts[t] || [])]; });
-                            setTaskDetails(updated);
-                          }}
-                          className="h-4 w-4 rounded border-border accent-primary" />
-                        <span className="text-xs font-medium text-primary">전체 선택</span>
-                      </label>
+                      {(() => {
+                        const allOpts = { ...taskDetailOptions, ...cmoTaskDetailOptions, ...smoTaskDetailOptions, ...(productCategory === "pharmaceutical" ? raPharmTaskDetailOptions : raDeviceTaskDetailOptions) };
+                        const relevantTasks = tasks.filter((t) => allOpts[t]);
+                        const allSelected = relevantTasks.length > 0 && relevantTasks.every((t) => { const opts = allOpts[t] || []; return opts.every((o) => (taskDetails[t] || []).includes(o)); });
+                        return (
+                          <button type="button"
+                            onClick={() => {
+                              const updated: Record<string, string[]> = { ...taskDetails };
+                              relevantTasks.forEach((t) => { updated[t] = allSelected ? [] : [...(allOpts[t] || [])]; });
+                              setTaskDetails(updated);
+                            }}
+                            className="shrink-0 text-xs font-medium text-primary hover:underline">
+                            {allSelected ? "전체 해제" : "전체 선택"}
+                          </button>
+                        );
+                      })()}
                     </div>
                     <div className="mt-3 space-y-4">
                       {tasks.filter((t) => ({ ...taskDetailOptions, ...cmoTaskDetailOptions, ...smoTaskDetailOptions, ...(productCategory === "pharmaceutical" ? raPharmTaskDetailOptions : raDeviceTaskDetailOptions) })[t]).map((taskKey) => {
@@ -1805,21 +1630,12 @@ function NewRequestForm() {
                           <div key={taskKey} className="rounded-xl border border-border p-4">
                             <div className="flex items-center justify-between">
                               <h4 className="text-sm font-semibold text-foreground">{taskKey}</h4>
-                              <label className="flex cursor-pointer items-center gap-1.5">
-                                <input type="checkbox" checked={allSelected} onChange={() => toggleAllDetails(taskKey)}
-                                  className="h-4 w-4 rounded border-border accent-primary" />
-                                <span className="text-xs font-medium text-primary">전체 선택</span>
-                              </label>
+                              <button type="button" onClick={() => toggleAllDetails(taskKey)}
+                                className="shrink-0 text-xs font-medium text-primary hover:underline">
+                                {allSelected ? "전체 해제" : "전체 선택"}
+                              </button>
                             </div>
-                            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                              {options.map((detail) => (
-                                <label key={detail} className="flex cursor-pointer items-center gap-2">
-                                  <input type="checkbox" checked={selected.includes(detail)} onChange={() => toggleDetail(taskKey, detail)}
-                                    className="h-4 w-4 rounded border-border accent-primary" />
-                                  <span className="text-sm text-foreground/70">{detail}</span>
-                                </label>
-                              ))}
-                            </div>
+                            <ChoiceChips multi options={options} isSelected={(d) => selected.includes(d)} onPick={(d) => toggleDetail(taskKey, d)} />
                           </div>
                         );
                       })}
@@ -1846,15 +1662,7 @@ function NewRequestForm() {
                 )}
                 <div>
                   <label className="block text-sm font-medium text-foreground">우선순위 *</label>
-                  <div className="mt-2 space-y-1">
-                    {priorityOptions.map((opt) => (
-                      <label key={opt.value} className="flex cursor-pointer items-center gap-2">
-                        <input type="radio" name="priority" checked={priority === opt.value} onChange={() => setPriority(opt.value)}
-                          className="h-4 w-4 accent-primary" />
-                        <span className={`text-sm ${priority === opt.value ? "font-medium text-primary" : "text-foreground/60"}`}>{opt.label}</span>
-                      </label>
-                    ))}
-                  </div>
+                  <ChoiceChips options={priorityOptions} isSelected={(v) => priority === v} onPick={setPriority} />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-foreground">희망 업무 시작일 *</label>
