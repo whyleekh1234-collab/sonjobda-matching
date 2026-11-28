@@ -49,7 +49,7 @@ export default function HeroSection() {
       router.push("/dashboard/partner");
     } else if (user) {
       // 의뢰사(겸업 포함): 견적요청 페이지로 이동 (카테고리 미리 선택).
-      // 겸업 회원이 파트너사 모드면 그 화면에서 의뢰사 모드로 바꿔 준다.
+      // 겸업 회원이 파트너사 모드면 그 화면에서 의뢰사 모드로 바꿀지 묻는다.
       router.push(`/request/new?category=${encodeURIComponent(label)}`);
     } else {
       // 비로그인: 회원가입 페이지로 이동 (카테고리 전달)

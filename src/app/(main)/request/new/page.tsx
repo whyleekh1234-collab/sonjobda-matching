@@ -438,17 +438,7 @@ export default function NewRequestPage() {
 
 function NewRequestForm() {
   const { user, switchRole } = useAuth();
-
-  // 의뢰는 의뢰사가 올린다(운영정책 제3조 ①). 의뢰사와 파트너사를 겸하는
-  // 회원이 파트너사 모드로 들어오면 의뢰사 모드로 바꿔 준다. 안 바꾸면
-  // 등록을 마치고 「견적요청관리」로 가는 순간 파트너사 대시보드로 튕겨서,
-  // 방금 올린 의뢰를 볼 수 없다.
-  useEffect(() => {
-    if (user?.roles?.includes("client") && user.activeRole === "partner") {
-      void switchRole().then(() => toast("의뢰 등록을 위해 의뢰사 모드로 전환했습니다."));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id, user?.activeRole]);
+  const [switching, setSwitching] = useState(false);
 
   // 이해상충: 우리 회사가 파트너사로 등록한 분야의 의뢰는 못 올린다.
   // 회사 기준(멤버 전체 합집합)이라 서버에 묻는다. 서버 트리거가 최종
@@ -1021,6 +1011,48 @@ function NewRequestForm() {
               className="rounded-lg border border-border bg-background px-5 py-2.5 text-sm font-medium text-foreground/70 transition-colors hover:bg-surface-subtle">
               문의하기
             </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 의뢰사와 파트너사를 겸하는 회원이 파트너사 모드로 들어오면, 의뢰사 모드로
+  // 바꿀지 먼저 묻는다. 그대로 두면 등록을 마치고 「견적요청관리」로 가는 순간
+  // 파트너사 대시보드로 튕겨서 방금 올린 의뢰를 볼 수 없다.
+  //
+  // 말없이 바꾸지 않는다. 파트너사 일을 보던 사람이 모드가 바뀐 줄 모르고
+  // 다니게 된다. 숨고도 「고객으로 전환하시겠습니까?」를 먼저 묻는다.
+  if (user && user.roles?.includes("client") && user.activeRole === "partner") {
+    return (
+      <div className="min-h-screen bg-muted py-20">
+        <div className="mx-auto max-w-md px-4 sm:px-6">
+          <div className="rounded-2xl border border-border bg-white px-6 py-8 text-center shadow-sm">
+            <h1 className="text-xl font-bold tracking-tight text-foreground">의뢰 등록하기</h1>
+            <p className="mt-4 break-keep text-sm leading-relaxed text-foreground/70">
+              의뢰 등록은 의뢰사 모드에서 이용할 수 있는 기능입니다.
+              <br />
+              의뢰사 모드로 전환하시겠습니까?
+            </p>
+            <button
+              type="button"
+              disabled={switching}
+              onClick={async () => {
+                setSwitching(true);
+                await switchRole();
+                setSwitching(false);
+              }}
+              className="mt-7 w-full rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark disabled:opacity-60"
+            >
+              {switching ? "전환하는 중…" : "의뢰사로 전환하기"}
+            </button>
+            <button
+              type="button"
+              onClick={() => router.push("/dashboard/partner")}
+              className="mt-3 text-sm text-foreground/50 hover:text-foreground/70"
+            >
+              취소
+            </button>
           </div>
         </div>
       </div>
