@@ -43,8 +43,13 @@ export default function HeroSection() {
   const { user } = useAuth();
 
   const handleCategoryClick = (label: string) => {
-    if (user) {
-      // 로그인 상태: 견적요청 페이지로 이동 (카테고리 미리 선택)
+    if (user && !user.roles?.includes("client")) {
+      // 파트너사 전용 회원은 의뢰를 올릴 수 없다(운영정책 제3조 ①). 그 분야에서
+      // 들어온 일을 보는 자리로 보낸다.
+      router.push("/dashboard/partner");
+    } else if (user) {
+      // 의뢰사(겸업 포함): 견적요청 페이지로 이동 (카테고리 미리 선택).
+      // 겸업 회원이 파트너사 모드면 그 화면에서 의뢰사 모드로 바꿔 준다.
       router.push(`/request/new?category=${encodeURIComponent(label)}`);
     } else {
       // 비로그인: 회원가입 페이지로 이동 (카테고리 전달)

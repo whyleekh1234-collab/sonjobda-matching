@@ -437,7 +437,18 @@ export default function NewRequestPage() {
 }
 
 function NewRequestForm() {
-  const { user } = useAuth();
+  const { user, switchRole } = useAuth();
+
+  // 의뢰는 의뢰사가 올린다(운영정책 제3조 ①). 의뢰사와 파트너사를 겸하는
+  // 회원이 파트너사 모드로 들어오면 의뢰사 모드로 바꿔 준다. 안 바꾸면
+  // 등록을 마치고 「견적요청관리」로 가는 순간 파트너사 대시보드로 튕겨서,
+  // 방금 올린 의뢰를 볼 수 없다.
+  useEffect(() => {
+    if (user?.roles?.includes("client") && user.activeRole === "partner") {
+      void switchRole().then(() => toast("의뢰 등록을 위해 의뢰사 모드로 전환했습니다."));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, user?.activeRole]);
 
   // 이해상충: 우리 회사가 파트너사로 등록한 분야의 의뢰는 못 올린다.
   // 회사 기준(멤버 전체 합집합)이라 서버에 묻는다. 서버 트리거가 최종
@@ -986,6 +997,36 @@ function NewRequestForm() {
   // 화면은 열려 있어서, 제한된 회원이 네 단계를 다 채우고 제출을 누른 뒤에야
   // 막혔다 — 그것도 "new row violates row-level security policy"라는 말로.
   // 시작하기 전에 알려 준다.
+  // 파트너사로만 가입한 회원은 의뢰를 올릴 수 없다(운영정책 제3조 ①).
+  // 전에는 메인 화면 분야 카드를 누르면 여기로 들어와 등록까지 됐는데, 올린
+  // 뒤에는 볼 곳이 없었다 — 의뢰를 관리하는 화면은 의뢰사 모드에서만 열리고,
+  // 파트너사 전용 회원은 의뢰사 모드로 바꿀 수 없다. 견적이 와도 몰랐다.
+  // 데이터베이스도 같은 조건으로 막는다(49단계). 여기는 시작 전에 알려 주는 자리다.
+  if (user && !user.roles?.includes("client")) {
+    return (
+      <div className="min-h-screen bg-muted py-20">
+        <div className="mx-auto max-w-md px-4 text-center sm:px-6">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">파트너사 회원은 의뢰를 등록할 수 없습니다</h1>
+          <p className="mt-4 break-keep text-sm leading-relaxed text-foreground/70">
+            의뢰 등록은 의뢰사 회원만 할 수 있습니다. 다른 회사에 일을 맡기시려면 문의하기로
+            의뢰사 추가를 요청해 주세요. 운영자가 확인한 뒤 추가해 드립니다. 다만 파트너사로 등록하신
+            분야의 의뢰는 이해상충 방지를 위해 추가 후에도 등록할 수 없습니다.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
+            <Link href="/dashboard/partner"
+              className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark">
+              받은의뢰관리로
+            </Link>
+            <Link href="/inquiry"
+              className="rounded-lg border border-border bg-background px-5 py-2.5 text-sm font-medium text-foreground/70 transition-colors hover:bg-surface-subtle">
+              문의하기
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (user && user.status !== "approved") {
     const restricted = user.status === "restricted";
     return (
