@@ -36,6 +36,7 @@ import { changeMyPassword } from "@/lib/data/notices";
 import { setPlatformAdmin, setMfaEmail, sanctionMember, listSanctions, resolveInquiry,
   SANCTION_LABELS, type SanctionKind, type SanctionRow } from "@/lib/data/admin";
 import { listFailures, resolveFailure, type FailureRow } from "@/lib/data/admin";
+import { listSuperAdminIds } from "@/lib/data/admin";
 import PasswordInput from "@/components/PasswordInput";
 import { getPartnerProfile, verifyPartnerProfile, type PartnerProfile , listProfileDocs } from "@/lib/data/partnerProfiles";
 import PartnerProfileCard from "@/components/partner/PartnerProfileCard";
@@ -333,6 +334,8 @@ export default function AdminDashboard() {
   const [adminReplyingTo, setAdminReplyingTo] = useState<string | null>(null);
   const [userSearch, setUserSearch] = useState("");
   const [admins, setAdmins] = useState<UserData[]>([]);
+  // 슈퍼 운영자 id(52단계). null이면 등급이 아직 없다는 뜻이라 모두에게 버튼을 보인다.
+  const [superIds, setSuperIds] = useState<string[] | null>(null);
   // 신고만 따로 보기. 일반 문의와 섞여 있으면 눈에 띄지 않는다.
   const [inquiryOnlyReports, setInquiryOnlyReports] = useState(false);
   // 제재 창. 어느 신고에서 비롯됐는지 함께 들고 있어야 이력에 남길 수 있다.
@@ -426,6 +429,7 @@ export default function AdminDashboard() {
       setUsers(userList.filter((u) => !u.isPlatformAdmin));
       // 운영자는 회원 목록에서 빠지므로 따로 들고 있어야 화면에 보여줄 수 있다.
       setAdmins(userList.filter((u) => u.isPlatformAdmin));
+      setSuperIds(await listSuperAdminIds());
       setInquiries(inquiryList);
       setAllRequests(requestList);
       setNotices(noticeList);
@@ -726,6 +730,10 @@ export default function AdminDashboard() {
   // 회원이 답변을 달면 운영자 앞으로 알림이 온다(phase33). 통지를 보낸
   // 쪽이 답을 못 보면 회원은 기다리고 제한은 유지된다.
   const unreadForMe = adminNotifications.filter((n) => n.userId === adminId && !n.read).length;
+  // 슈퍼 운영자만 하는 일(운영자 추가·권한 해제, 회원 계정 삭제)의 버튼을 보일지.
+  // 화면에서 감추는 것은 편의일 뿐이고, 실제로 막는 것은 DB 함수와 서버다.
+  const amSuper = superIds === null || (!!adminId && superIds.includes(adminId));
+  const isSuperRow = (id: string) => superIds !== null && superIds.includes(id);
 
   // 안 본 실패. 돈이 되는 길이 끊긴 일이라 처리할 일의 맨 앞에 둔다 —
   // 문의 접수가 막혀 있던 한 달 동안 이 자리에 아무것도 뜨지 않았다.
@@ -1161,8 +1169,10 @@ export default function AdminDashboard() {
                             )}
                             <button onClick={() => { setNotificationForm({ userId: user.id, message: "" }); setShowNotificationModal(true); }}
                               className={ROW_BTN}>알림</button>
+                            {amSuper && (
                             <button onClick={async () => { if (await confirmDialog(`"${user.name}" 회원을 삭제하시겠습니까?\n삭제된 회원 정보는 복구할 수 없습니다.`, { confirmLabel: "삭제", danger: true }) && await confirmDialog(`정말로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.`, { confirmLabel: "삭제", danger: true })) deleteUser(user.id); }}
                               className={ROW_BTN}>삭제</button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -1985,9 +1995,11 @@ export default function AdminDashboard() {
             <div className="mb-6 rounded-2xl border border-border bg-background p-6">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-base font-bold text-foreground">운영자</h3>
-                <button onClick={() => { setNewAdmin({ name: "", email: "", password: "", mfaEmail: "" }); setShowAddAdmin(true); }} className={ACTION_BTN}>
-                  운영자 추가
-                </button>
+                {amSuper && (
+                  <button onClick={() => { setNewAdmin({ name: "", email: "", password: "", mfaEmail: "" }); setShowAddAdmin(true); }} className={ACTION_BTN}>
+                    운영자 추가
+                  </button>
+                )}
               </div>
               <p className="mt-1 text-sm leading-relaxed text-foreground/50">
                 운영자 계정은 한 사람이 하나씩 씁니다. 나눠 쓰면 2단계 인증 때문에
@@ -2000,6 +2012,7 @@ export default function AdminDashboard() {
                       <p className="text-sm font-semibold text-foreground">
                         {a.name}
                         <span className="ml-2 font-mono text-xs font-normal text-foreground/50">{a.memberCode}</span>
+                        {isSuperRow(a.id) && <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">슈퍼</span>}
                         {a.id === adminId && <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-[11px] text-foreground/50">나</span>}
                       </p>
                       <p className="mt-0.5 text-xs text-foreground/50">{a.email}</p>
@@ -2008,6 +2021,9 @@ export default function AdminDashboard() {
                       </p>
                     </div>
                     <div className="flex gap-2">
+                      {/* 슈퍼 운영자 계정의 주소는 슈퍼 운영자만 바꾼다(52단계). 일반 운영자가
+                          바꿀 수 있으면 슈퍼 계정을 가져갈 수 있다. */}
+                      {(amSuper || !isSuperRow(a.id)) && (<>
                       {/* 로그인 이메일 변경. 서버 처리(api/admin/change-email)는 있었는데
                           화면 어디에서도 부르지 않아 바꿀 방법이 없었다.
                           새 주소가 지금의 인증번호 주소와 같으면 인증번호 주소도 함께
@@ -2071,7 +2087,8 @@ export default function AdminDashboard() {
                       >
                         주소 변경
                       </button>
-                      {a.id !== adminId && (
+                      </>)}
+                      {amSuper && a.id !== adminId && (
                         <button
                           onClick={async () => {
                             if (!await confirmDialog(`${a.name}님의 운영자 권한을 해제하시겠습니까?
@@ -2945,8 +2962,10 @@ export default function AdminDashboard() {
               <div className="flex gap-2">
                 <button onClick={() => { setNotificationForm({ userId: selectedUser.id, message: "" }); setShowNotificationModal(true); setSelectedUser(null); }}
                   className={ACTION_BTN}>알림 발송</button>
+                {amSuper && (
                 <button onClick={async () => { if (await confirmDialog(`"${selectedUser.name}" 회원을 삭제하시겠습니까?\n삭제된 회원 정보는 복구할 수 없습니다.`, { confirmLabel: "삭제", danger: true }) && await confirmDialog(`정말로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.`, { confirmLabel: "삭제", danger: true })) { deleteUser(selectedUser.id); setSelectedUser(null); } }}
                   className={ACTION_BTN}>삭제</button>
+                )}
               </div>
             </div>
             <div className="mt-4 flex justify-center">

@@ -30,6 +30,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, hasAdminKey } from "@/lib/supabase/admin";
 import { reportServerFailure } from "@/lib/failureLog";
+import { isSuperAdmin } from "@/lib/superAdmin";
 
 export async function POST(request: Request) {
   if (!hasAdminKey()) {
@@ -54,6 +55,10 @@ export async function POST(request: Request) {
   }
   if (!me?.is_platform_admin) {
     return NextResponse.json({ message: "운영자 권한이 필요합니다." }, { status: 403 });
+  }
+  // 운영자를 들이는 일은 슈퍼 운영자만 한다(52단계).
+  if (!(await isSuperAdmin(admin, user.id))) {
+    return NextResponse.json({ message: "슈퍼 운영자만 운영자를 추가할 수 있습니다." }, { status: 403 });
   }
 
   const body = (await request.json().catch(() => ({}))) as {

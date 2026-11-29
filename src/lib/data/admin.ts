@@ -337,6 +337,15 @@ export async function markNotificationRead(id: string): Promise<void> {
  * 권한을 줄 때는 인증번호를 받을 주소가 반드시 필요하다. 로그인
  * 이메일과 같으면 서버가 거부한다 — 같은 메일함이면 2단계가 아니다.
  */
+// 슈퍼 운영자 id 목록(52단계). 함수가 아직 없으면(SQL을 돌리기 전) null을 준다 —
+// 화면은 그때 등급이 없던 때처럼 모든 운영자에게 버튼을 보인다. 그래야 코드가
+// 먼저 배포되는 사이에 처음 운영자까지 버튼을 잃지 않는다.
+export async function listSuperAdminIds(): Promise<string[] | null> {
+  const { data, error } = await createClient().rpc("admin_super_ids");
+  if (error) return null;
+  return ((data ?? []) as unknown[]).map(String);
+}
+
 export async function setPlatformAdmin(
   profileId: string,
   on: boolean,

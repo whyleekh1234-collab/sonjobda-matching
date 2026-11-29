@@ -20,6 +20,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, hasAdminKey } from "@/lib/supabase/admin";
 import { sendEmail, emailChangedTemplate } from "@/lib/email";
+import { isSuperAdmin, targetIsSuperAdmin } from "@/lib/superAdmin";
 
 export async function POST(request: Request) {
   if (!hasAdminKey()) {
@@ -53,6 +54,13 @@ export async function POST(request: Request) {
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)) {
     return NextResponse.json({ message: "이메일 형식이 올바르지 않습니다." }, { status: 400 });
+  }
+
+  // 슈퍼 운영자 계정의 주소는 슈퍼 운영자만 바꾼다(52단계). 일반 운영자가
+  // 슈퍼 계정 주소를 자기 메일로 바꾸고 비밀번호를 재설정하면 슈퍼 권한을
+  // 가져갈 수 있다.
+  if ((await targetIsSuperAdmin(admin, profileId)) && !(await isSuperAdmin(admin, user.id))) {
+    return NextResponse.json({ message: "슈퍼 운영자 계정은 슈퍼 운영자만 바꿀 수 있습니다." }, { status: 403 });
   }
 
   // 바꾸려는 사람이 누구인지, 지금 주소가 무엇인지.
