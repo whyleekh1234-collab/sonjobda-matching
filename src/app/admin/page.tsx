@@ -2008,6 +2008,54 @@ export default function AdminDashboard() {
                       </p>
                     </div>
                     <div className="flex gap-2">
+                      {/* 로그인 이메일 변경. 서버 처리(api/admin/change-email)는 있었는데
+                          화면 어디에서도 부르지 않아 바꿀 방법이 없었다.
+                          새 주소가 지금의 인증번호 주소와 같으면 인증번호 주소도 함께
+                          바꾼다 — 하나씩 바꾸면 두 주소가 같아져 2단계 인증이 깨진다. */}
+                      <button
+                        onClick={async () => {
+                          const next = (await promptDialog(`${a.name}님의 새 로그인 이메일`, {
+                            defaultValue: a.email ?? "",
+                            placeholder: "새 로그인 이메일",
+                            required: true, maxLength: 120, confirmLabel: "다음",
+                          }))?.trim().toLowerCase();
+                          if (!next) return;
+                          let newMfaEmail: string | undefined;
+                          if (next === (a.mfaEmail ?? "").toLowerCase()) {
+                            newMfaEmail = (await promptDialog(
+                              `이 주소는 지금 인증번호를 받는 주소입니다. 둘이 같으면 2단계 인증이 되지 않습니다.\n\n인증번호를 받을 새 주소를 적어주세요.`,
+                              {
+                                defaultValue: a.email ?? "",
+                                placeholder: "새 로그인 이메일과 다른 주소",
+                                required: true, maxLength: 120, confirmLabel: "다음",
+                              },
+                            ))?.trim().toLowerCase();
+                            if (!newMfaEmail) return;
+                          }
+                          if (!await confirmDialog(
+                            `${a.name}님의 로그인 이메일을 바꾸시겠습니까?\n\n로그인: ${a.email} → ${next}` +
+                            (newMfaEmail ? `\n인증번호: ${a.mfaEmail ?? "-"} → ${newMfaEmail}` : "") +
+                            `\n\n원래 주소와 새 주소에 변경 안내 메일이 갑니다.` +
+                            (newMfaEmail ? `\n인증번호를 받을 새 주소가 실제로 메일을 받는 주소인지 꼭 확인하세요. 아니면 관리자 화면에 로그인할 수 없습니다.` : ""),
+                          )) return;
+                          try {
+                            const res = await fetch("/api/admin/change-email", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ profileId: a.id, newEmail: next, newMfaEmail }),
+                            });
+                            const data = await res.json().catch(() => ({}));
+                            if (!res.ok) throw new Error(data.message ?? "바꾸지 못했습니다.");
+                            await loadData();
+                            toast("로그인 이메일을 바꿨습니다.");
+                          } catch (err) {
+                            toast(err instanceof Error ? err.message : "바꾸지 못했습니다.");
+                          }
+                        }}
+                        className={ACTION_BTN}
+                      >
+                        로그인 이메일 변경
+                      </button>
                       <button
                         onClick={async () => {
                           const next = await promptDialog(`${a.name}님이 인증번호를 받을 주소`, {

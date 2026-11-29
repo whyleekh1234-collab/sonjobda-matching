@@ -40,9 +40,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "운영자 권한이 필요합니다." }, { status: 403 });
   }
 
-  const { profileId, newEmail } = (await request.json().catch(() => ({}))) as {
+  const { profileId, newEmail, newMfaEmail } = (await request.json().catch(() => ({}))) as {
     profileId?: string;
     newEmail?: string;
+    // 운영자만. 로그인 이메일을 지금의 인증번호 주소로 바꾸려면 인증번호 주소도
+    // 함께 바꿔야 한다. 하나씩 바꾸면 중간에 두 주소가 같아진다.
+    newMfaEmail?: string;
   };
   const next = (newEmail ?? "").trim().toLowerCase();
   if (!profileId || !next) {
@@ -68,6 +71,38 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "이미 다른 회원이 쓰는 이메일입니다." }, { status: 400 });
   }
 
+  // 운영자는 인증번호를 받는 주소가 따로 있고, 그 주소는 로그인 이메일과 달라야
+  // 한다. 같으면 메일함 하나만 뚫려도 비밀번호 재설정과 인증번호 수신이 함께
+  // 되어 2단계 인증이 되지 않는다(운영자 추가·주소 변경과 같은 규칙).
+  const { data: targetProfile } = await admin
+    .from("profiles")
+    .select("is_platform_admin, mfa_email")
+    .eq("id", profileId)
+    .single();
+  const isOperator = Boolean(targetProfile?.is_platform_admin);
+  const prevMfa = (targetProfile?.mfa_email ?? "").toLowerCase();
+  const nextMfa = isOperator ? (newMfaEmail ?? "").trim().toLowerCase() : "";
+  if (isOperator) {
+    if (nextMfa && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextMfa)) {
+      return NextResponse.json({ message: "인증번호 받을 주소 형식이 올바르지 않습니다." }, { status: 400 });
+    }
+    if ((nextMfa || prevMfa) === next) {
+      return NextResponse.json(
+        { message: "인증번호 받는 주소와 같은 주소로는 바꿀 수 없습니다. 인증번호 받을 주소도 함께 바꿔주세요." },
+        { status: 400 },
+      );
+    }
+  }
+
+  // 인증번호 주소를 먼저 바꾸고 로그인 이메일을 바꾼다. 로그인 이메일 변경이
+  // 실패하면 인증번호 주소를 되돌린다 — 한쪽만 바뀐 채로 남기지 않는다.
+  if (nextMfa) {
+    const { error: mfaErr } = await admin.from("profiles").update({ mfa_email: nextMfa }).eq("id", profileId);
+    if (mfaErr) {
+      return NextResponse.json({ message: `인증번호 주소를 바꾸지 못했습니다. (${mfaErr.message})` }, { status: 500 });
+    }
+  }
+
   // email_confirm을 켜서 바로 쓸 수 있게 한다. 끄면 회원이 새 주소로
   // 확인 메일을 눌러야 로그인되는데, 주소를 잘못 적어 못 받는 상황을
   // 고치는 중이라 또 막힐 수 있다.
@@ -76,6 +111,7 @@ export async function POST(request: Request) {
     email_confirm: true,
   });
   if (updErr) {
+    if (nextMfa) await admin.from("profiles").update({ mfa_email: prevMfa || null }).eq("id", profileId);
     return NextResponse.json({ message: `바꾸지 못했습니다. (${updErr.message})` }, { status: 500 });
   }
 
@@ -100,6 +136,7 @@ export async function POST(request: Request) {
     from_profile_id: user.id,
     message:
       `[계정] 로그인 이메일이 변경되었습니다\n\n${prev} → ${next}\n\n` +
+      (nextMfa ? `인증번호 받는 주소: ${prevMfa || "-"} → ${nextMfa}\n\n` : "") +
       "본인이 요청하지 않았다면 즉시 고객센터(contact@sonjobdamd.com)로 알려주세요.",
     link: "/mypage",
   });
