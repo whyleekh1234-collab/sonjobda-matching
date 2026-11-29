@@ -2012,7 +2012,6 @@ export default function AdminDashboard() {
                       <p className="text-sm font-semibold text-foreground">
                         {a.name}
                         <span className="ml-2 font-mono text-xs font-normal text-foreground/50">{a.memberCode}</span>
-                        {isSuperRow(a.id) && <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">슈퍼</span>}
                         {a.id === adminId && <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-[11px] text-foreground/50">나</span>}
                       </p>
                       <p className="mt-0.5 text-xs text-foreground/50">{a.email}</p>
