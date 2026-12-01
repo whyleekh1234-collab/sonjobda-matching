@@ -37,6 +37,7 @@ import { setPlatformAdmin, setMfaEmail, sanctionMember, listSanctions, resolveIn
   SANCTION_LABELS, type SanctionKind, type SanctionRow } from "@/lib/data/admin";
 import { listFailures, resolveFailure, type FailureRow } from "@/lib/data/admin";
 import { listSuperAdminIds } from "@/lib/data/admin";
+import { listPublishRequests, type PublishRequest } from "@/lib/data/partnerPages";
 import PasswordInput from "@/components/PasswordInput";
 import { getPartnerProfile, verifyPartnerProfile, type PartnerProfile , listProfileDocs } from "@/lib/data/partnerProfiles";
 import PartnerProfileCard from "@/components/partner/PartnerProfileCard";
@@ -336,6 +337,8 @@ export default function AdminDashboard() {
   const [admins, setAdmins] = useState<UserData[]>([]);
   // 슈퍼 운영자 id(52단계). null이면 등급이 아직 없다는 뜻이라 모두에게 버튼을 보인다.
   const [superIds, setSuperIds] = useState<string[] | null>(null);
+  // 홍보 페이지 공개를 신청하고 확인을 기다리는 파트너사(53단계).
+  const [publishRequests, setPublishRequests] = useState<PublishRequest[]>([]);
   // 신고만 따로 보기. 일반 문의와 섞여 있으면 눈에 띄지 않는다.
   const [inquiryOnlyReports, setInquiryOnlyReports] = useState(false);
   // 제재 창. 어느 신고에서 비롯됐는지 함께 들고 있어야 이력에 남길 수 있다.
@@ -430,6 +433,7 @@ export default function AdminDashboard() {
       // 운영자는 회원 목록에서 빠지므로 따로 들고 있어야 화면에 보여줄 수 있다.
       setAdmins(userList.filter((u) => u.isPlatformAdmin));
       setSuperIds(await listSuperAdminIds());
+      setPublishRequests(await listPublishRequests());
       setInquiries(inquiryList);
       setAllRequests(requestList);
       setNotices(noticeList);
@@ -863,6 +867,38 @@ export default function AdminDashboard() {
             ) : (
               <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50/60 px-5 py-4">
                 <p className="text-sm font-medium text-emerald-800">지금 처리할 일이 없습니다.</p>
+              </div>
+            )}
+
+            {/* 홍보 페이지 공개 신청. 확인하면 의뢰사의 「파트너사 둘러보기」에 뜬다.
+                과장·허위 문구, 연락처를 적어 둔 곳이 없는지 보고 확인한다 —
+                연락처는 최종 매칭 전 비공개가 원칙이다. */}
+            {publishRequests.length > 0 && (
+              <div className="mb-6 rounded-2xl border border-blue-200 bg-blue-50/60 p-5">
+                <p className="text-sm font-bold text-blue-900">홍보 페이지 공개 신청 {publishRequests.length}건</p>
+                <p className="mt-1 text-xs text-blue-900/70">과장·허위 문구나 연락처가 적혀 있지 않은지 보고 확인해주세요.</p>
+                <div className="mt-3 space-y-2">
+                  {publishRequests.map((r) => (
+                    <div key={r.companyId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2.5">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-foreground">{r.name}</p>
+                        <p className="text-xs text-foreground/50">마지막 수정 {new Date(r.updatedAt).toLocaleString("ko-KR")}</p>
+                      </div>
+                      <div className="flex gap-2">
+                        <a href={`/partners/${r.companyId}`} target="_blank" rel="noopener" className={ROW_BTN}>페이지 보기</a>
+                        <button type="button" className={ROW_BTN}
+                          onClick={async () => {
+                            if (!await confirmDialog(`${r.name}의 홍보 페이지를 공개하시겠습니까?
+의뢰사 회원의 「파트너사 둘러보기」에 바로 보입니다.`)) return;
+                            await run(() => verifyPartnerProfile(r.companyId, true), "공개했습니다.");
+                            setPublishRequests(await listPublishRequests());
+                          }}>
+                          확인하고 공개
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 

@@ -22,6 +22,7 @@ import PartnerProfileCard from "@/components/partner/PartnerProfileCard";
 import CompanyLogo from "@/components/CompanyLogo";
 import QuoteAttachment from "@/components/dashboard/QuoteAttachment";
 import { listPartnerProfiles, listProfileDocs, type PartnerProfile } from "@/lib/data/partnerProfiles";
+import { listLivePartnerIds } from "@/lib/data/partnerPages";
 import { toast } from "@/components/ui/Toast";
 import { userMessage, loadFailed, reportFailure } from "@/lib/errorMessage";
 import { confirmDialog } from "@/components/ui/Confirm";
@@ -42,6 +43,8 @@ export default function ClientDashboard() {
   // 견적을 낸 파트너사들의 역량 프로필. 회사 id → 프로필.
   const [partnerProfiles, setPartnerProfiles] = useState<Record<string, PartnerProfile>>({});
   const [profileDocs, setProfileDocs] = useState<Record<string, string>>({});
+  // 홍보 페이지가 공개된 파트너사(53단계). 견적 옆에 「회사 페이지」 링크를 단다.
+  const [livePartners, setLivePartners] = useState<Set<string>>(new Set());
 
   const reloadRequests = useCallback(async () => {
     if (!user) return;
@@ -51,6 +54,7 @@ export default function ClientDashboard() {
       const ids = [...new Set(list.flatMap((r) => (r.quotes ?? []).map((q) => q.companyId)).filter(Boolean))] as string[];
       listPartnerProfiles(ids).then(setPartnerProfiles).catch(console.error);
       listProfileDocs(ids).then(setProfileDocs).catch(console.error);
+      listLivePartnerIds(ids).then(setLivePartners).catch(() => {});
     } catch (err) {
       console.error(err);
       toast(loadFailed(err, "의뢰 목록"), "error");
@@ -615,6 +619,12 @@ export default function ClientDashboard() {
 
                               </div>
                               <aside className="lg:col-span-2">
+                                {livePartners.has(quote.companyId) && (
+                                  <Link href={`/partners/${quote.companyId}`} target="_blank"
+                                    className="mb-2 inline-block text-xs font-semibold text-primary hover:underline">
+                                    {quote.partnerCompany} 회사 페이지 보기 →
+                                  </Link>
+                                )}
                                 <PartnerProfileCard profile={partnerProfiles[quote.companyId]} categories={quote.partnerCategories ?? []} docName={profileDocs[quote.companyId]} companyId={quote.companyId} expanded />
                               </aside>
                               </div>

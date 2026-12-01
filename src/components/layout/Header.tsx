@@ -164,6 +164,9 @@ export default function Header() {
                     </span>
                   )}
                 </Link>
+                {user.roles?.includes("client") && (
+                  <Link href="/partners" className="text-sm font-medium text-foreground/70 transition-colors hover:text-primary">파트너사</Link>
+                )}
                 <Link href="/mypage" className="text-sm font-medium text-foreground/70 transition-colors hover:text-primary">마이페이지</Link>
                 <Link href="/inquiry" className="text-sm font-medium text-foreground/70 transition-colors hover:text-primary">문의하기</Link>
                 <Link
@@ -247,6 +250,9 @@ export default function Header() {
                   <Link href={user.activeRole === "partner" ? "/dashboard/partner" : "/dashboard/client"} className="rounded-lg px-3 py-3 text-sm font-medium text-foreground/70 transition-colors hover:bg-muted hover:text-primary" onClick={() => setIsMenuOpen(false)}>
                     {user.activeRole === "partner" ? "받은의뢰관리" : "견적요청관리"}
                   </Link>
+                  {user.roles?.includes("client") && (
+                    <Link href="/partners" className="rounded-lg px-3 py-3 text-sm font-medium text-foreground/70 transition-colors hover:bg-muted hover:text-primary" onClick={() => setIsMenuOpen(false)}>파트너사 둘러보기</Link>
+                  )}
                   <Link href="/mypage" className="rounded-lg px-3 py-3 text-sm font-medium text-foreground/70 transition-colors hover:bg-muted hover:text-primary" onClick={() => setIsMenuOpen(false)}>마이페이지</Link>
                   <Link href="/inquiry" className="rounded-lg px-3 py-3 text-sm font-medium text-foreground/70 transition-colors hover:bg-muted hover:text-primary" onClick={() => setIsMenuOpen(false)}>문의하기</Link>
                 </>

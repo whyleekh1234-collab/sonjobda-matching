@@ -9,6 +9,8 @@ import {
   listProfileDocs,
   type PartnerProfile, type ExtraField,
 } from "@/lib/data/partnerProfiles";
+import Link from "next/link";
+import { getPublicRequested, setPublicRequested } from "@/lib/data/partnerPages";
 import {
   uploadProfileDoc, removeProfileDoc, validateProfileDoc, PROFILE_DOC_ACCEPT,
 } from "@/lib/data/companyProfileDoc";
@@ -28,10 +30,14 @@ export default function PartnerProfileEditor({ companyId, categories }: { compan
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  // 홍보 페이지 공개 신청(53단계). 칸이 아직 없으면 false로 읽힌다.
+  const [publicOn, setPublicOn] = useState(false);
+  const [publicBusy, setPublicBusy] = useState(false);
 
   useEffect(() => {
     let alive = true;
     listProfileDocs([companyId]).then((m) => setDocName(m[companyId] ?? null)).catch(() => {});
+    getPublicRequested(companyId).then((v) => alive && setPublicOn(v)).catch(() => {});
     getPartnerProfile(companyId)
       .then((p) => { if (!alive) return; setSaved(p); setDraft(p ?? EMPTY_PROFILE); setEditing(!p); })
       .catch(console.error)
@@ -133,6 +139,53 @@ export default function PartnerProfileEditor({ companyId, categories }: { compan
           <div className={`h-full transition-all ${bar(pct)}`} style={{ width: `${pct}%` }} />
         </div>
       </div>
+
+      {/* 홍보 페이지. 의뢰사 회원이 「파트너사 둘러보기」에서 보는 페이지다.
+          공개를 신청하고 운영자가 확인해야 보인다. 내용을 고치면 확인이 풀려
+          다시 확인받을 때까지 내려간다(12단계 트리거) — 미리 알려 둔다. */}
+      {saved && (
+        <div className="rounded-2xl border border-border bg-background p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h4 className="text-sm font-semibold text-foreground">홍보 페이지</h4>
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                  !publicOn ? "bg-muted text-foreground/50"
+                  : saved.verifiedAt ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"
+                }`}>
+                  {!publicOn ? "비공개" : saved.verifiedAt ? "공개 중" : "운영자 확인 대기"}
+                </span>
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-foreground/60">
+                의뢰사 회원이 「파트너사 둘러보기」에서 우리 회사를 찾아볼 수 있습니다. 위 회사 역량이 그대로 보이고,
+                연락처와 회사소개서는 보이지 않습니다. 운영자가 확인한 뒤에 공개되며, 내용을 수정하면 다시 확인받을 때까지 내려갑니다.
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Link href={`/partners/${companyId}`} target="_blank"
+                className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground/70 hover:bg-muted">미리보기</Link>
+              <button type="button" disabled={publicBusy || editing}
+                onClick={async () => {
+                  const next = !publicOn;
+                  if (!next && !await confirmDialog("홍보 페이지 공개를 중단하시겠습니까?\n의뢰사의 「파트너사 둘러보기」에서 바로 사라집니다.")) return;
+                  setPublicBusy(true);
+                  try {
+                    await setPublicRequested(companyId, next);
+                    setPublicOn(next);
+                    toast(next ? (saved.verifiedAt ? "홍보 페이지를 공개했습니다." : "공개를 신청했습니다. 운영자가 확인하면 공개됩니다.") : "공개를 중단했습니다.");
+                  } catch (err) {
+                    toast(err instanceof Error ? err.message : "바꾸지 못했습니다.");
+                  } finally {
+                    setPublicBusy(false);
+                  }
+                }}
+                className={`rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50 ${publicOn ? "border border-border text-foreground/70 hover:bg-muted" : "bg-primary text-white hover:bg-primary-dark"}`}>
+                {publicOn ? "공개 중단" : "공개 신청"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 카드 1: 회사 소개 (공통) */}
       <Card title="회사 소개" sub="모든 분야에 공통으로 보이는 정보">
