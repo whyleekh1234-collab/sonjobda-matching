@@ -32,6 +32,19 @@ export default function PartnerDetailPage() {
     return <div className="flex min-h-screen items-center justify-center text-foreground/50">불러오는 중...</div>;
   }
 
+  // 자기 회사인데 비어 있으면 회사 역량을 아직 한 번도 저장하지 않은 것이다.
+  if (page === null && user.companyId === companyId) {
+    return (
+      <div className="min-h-screen bg-muted py-16">
+        <div className="mx-auto max-w-xl rounded-2xl border border-border bg-background p-8 text-center">
+          <h1 className="text-lg font-bold text-foreground">아직 회사 역량을 작성하지 않았습니다</h1>
+          <p className="mt-2 text-sm text-foreground/60">마이페이지 「회사 역량」을 작성하면 이 페이지에 그대로 보입니다.</p>
+          <Link href="/mypage" className="mt-6 inline-block rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark">마이페이지로</Link>
+        </div>
+      </div>
+    );
+  }
+
   if (page === null) {
     return (
       <div className="min-h-screen bg-muted py-16">
