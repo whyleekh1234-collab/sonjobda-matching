@@ -38,8 +38,8 @@ export default function PartnerDetailPage() {
       <div className="min-h-screen bg-muted py-16">
         <div className="mx-auto max-w-xl rounded-2xl border border-border bg-background p-8 text-center">
           <h1 className="text-lg font-bold text-foreground">아직 회사 역량을 작성하지 않았습니다</h1>
-          <p className="mt-2 text-sm text-foreground/60">마이페이지 「회사 역량」을 작성하면 이 페이지에 그대로 보입니다.</p>
-          <Link href="/mypage" className="mt-6 inline-block rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark">마이페이지로</Link>
+          <p className="mt-2 text-sm text-foreground/60">마이페이지 「홍보 페이지」에서 회사 역량을 작성하면 이 페이지에 그대로 보입니다.</p>
+          <Link href="/mypage?tab=promo" className="mt-6 inline-block rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark">마이페이지로</Link>
         </div>
       </div>
     );
@@ -60,7 +60,7 @@ export default function PartnerDetailPage() {
   const p = page.profile;
   const mine = user.companyId === page.companyId;
   const status = page.live ? null
-    : !page.publicRequested ? "공개 신청 전이라 의뢰사에게 보이지 않습니다. 마이페이지 「회사 역량」에서 공개를 신청하세요."
+    : !page.publicRequested ? "공개 신청 전이라 의뢰사에게 보이지 않습니다. 마이페이지 「홍보 페이지」에서 공개를 신청하세요."
     : !p.verifiedAt ? "운영자 확인을 기다리고 있습니다. 확인되면 의뢰사에게 보입니다."
     : "지금은 의뢰사에게 보이지 않습니다.";
 

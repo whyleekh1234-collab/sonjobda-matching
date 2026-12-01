@@ -38,7 +38,12 @@ const allPartnerCategories: PartnerCategory[] = [
 export default function MyPage() {
   const { user, logout, isLoading, changeEmail } = useAuth();
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"profile" | "password" | "company">("profile");
+  const [activeTab, setActiveTab] = useState<"profile" | "promo" | "password" | "company">("profile");
+  // 다른 화면에서 /mypage?tab=promo로 바로 들어온다(파트너사 페이지 미리보기의 안내 등).
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t === "promo" || t === "password" || t === "company") setActiveTab(t);
+  }, []);
   // 마케팅 수신 동의. user가 늦게 도착하므로 아래 effect로 맞춘다.
   const [marketingOn, setMarketingOn] = useState(false);
   const [marketingAt, setMarketingAt] = useState<string | null>(null);
@@ -300,6 +305,8 @@ export default function MyPage() {
         <div className="mt-6 flex gap-2 border-b border-border">
           {([
             { key: "profile" as const, label: "프로필" },
+            // 홍보 페이지는 파트너사만. 회사 역량이 곧 홍보 페이지 내용이라 같이 둔다.
+            ...(user.roles?.includes("partner") && user.companyId ? [{ key: "promo" as const, label: "홍보 페이지" }] : []),
             { key: "password" as const, label: "비밀번호 변경" },
             { key: "company" as const, label: "소속 관리" },
           ]).map((tab) => (
@@ -481,11 +488,6 @@ export default function MyPage() {
               </div>
             </div>
 
-            {/* 회사 역량 (파트너사) */}
-            {user.roles?.includes("partner") && user.companyId && (
-              <PartnerProfileEditor companyId={user.companyId} categories={user.partnerCategories ?? []} />
-            )}
-
             {/* 활동 요약 */}
             <div className="rounded-xl border border-border bg-surface shadow-card p-6">
               <h3 className="text-base font-semibold text-foreground">활동 요약</h3>
@@ -559,6 +561,13 @@ export default function MyPage() {
                 회원 탈퇴
               </button>
             </div>
+          </div>
+        )}
+
+        {/* 홍보 페이지 (파트너사). 공개 신청과 회사 역량 작성. */}
+        {activeTab === "promo" && user.roles?.includes("partner") && user.companyId && (
+          <div className="mt-6">
+            <PartnerProfileEditor companyId={user.companyId} categories={user.partnerCategories ?? []} />
           </div>
         )}
 

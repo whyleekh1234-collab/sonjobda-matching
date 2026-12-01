@@ -157,7 +157,7 @@ export default function PartnerProfileEditor({ companyId, categories }: { compan
                 </span>
               </div>
               <p className="mt-1 text-xs leading-relaxed text-foreground/60">
-                의뢰사 회원이 「파트너사 둘러보기」에서 우리 회사를 찾아볼 수 있습니다. 위 회사 역량이 그대로 보이고,
+                의뢰사 회원이 「파트너사 둘러보기」에서 우리 회사를 찾아볼 수 있습니다. 아래 회사 역량이 그대로 보이고,
                 연락처와 회사소개서는 보이지 않습니다. 운영자가 확인한 뒤에 공개되며, 내용을 수정하면 다시 확인받을 때까지 내려갑니다.
               </p>
             </div>
