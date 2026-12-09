@@ -82,7 +82,7 @@ export const MARKETING_TYPES: MarketingType[] = [
     desc: "온라인 실시간·녹화 송출",
     icon: "m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z",
     fields: [
-      { key: "topic", label: "행사 주제 / 제품명", kind: "text", required: true, placeholder: "예: 고혈압 신약 런칭 웨비나" },
+      { key: "topic", label: "행사 주제 / 제품 분야", kind: "text", required: true, placeholder: "예: 고혈압 신약 런칭 웨비나" },
       AUDIENCE,
       HEADCOUNT,
       { key: "format", label: "진행 방식", kind: "single", options: ["실시간 웨비나", "사전 녹화 송출", "실시간·녹화 혼합", "상담 후 결정"] },
@@ -101,7 +101,7 @@ export const MARKETING_TYPES: MarketingType[] = [
     desc: "행사장 개최·현장 운영",
     icon: "M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z",
     fields: [
-      { key: "topic", label: "행사 주제 / 제품명", kind: "text", required: true, placeholder: "예: 2027 당뇨 치료 심포지엄" },
+      { key: "topic", label: "행사 주제 / 제품 분야", kind: "text", required: true, placeholder: "예: 2027 당뇨 치료 심포지엄" },
       AUDIENCE,
       HEADCOUNT,
       { key: "format", label: "진행 방식", kind: "single", options: ["오프라인", "온·오프라인 병행", "상담 후 결정"] },
@@ -121,7 +121,7 @@ export const MARKETING_TYPES: MarketingType[] = [
     desc: "자문회의·라운드테이블",
     icon: "M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z",
     fields: [
-      { key: "topic", label: "미팅 주제 / 제품명", kind: "text", required: true, placeholder: "예: 항암제 적응증 확대 자문회의" },
+      { key: "topic", label: "미팅 주제 / 제품 분야", kind: "text", required: true, placeholder: "예: 항암제 적응증 확대 자문회의" },
       { key: "meetingType", label: "미팅 유형", kind: "single",
         options: ["ABM(자문회의)", "RTM(라운드테이블 미팅)", "기타", "상담 후 결정"],
         extra: { when: ["기타"], placeholder: "미팅 유형" } },
@@ -146,7 +146,7 @@ export const MARKETING_TYPES: MarketingType[] = [
     desc: "부스 확보·시공·현장 운영",
     icon: "M13.5 21v-7.5a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349M3.75 21V9.349m0 0a3.001 3.001 0 0 0 3.75-.615A2.993 2.993 0 0 0 9.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 0 0 2.25 1.016c.896 0 1.7-.393 2.25-1.015a3.001 3.001 0 0 0 3.75.614m-16.5 0a3.004 3.004 0 0 1-.621-4.72l1.189-1.19A1.5 1.5 0 0 1 5.378 3h13.243a1.5 1.5 0 0 1 1.06.44l1.19 1.189a3 3 0 0 1-.621 4.72M6.75 18h3.75a.75.75 0 0 0 .75-.75V13.5a.75.75 0 0 0-.75-.75H6.75a.75.75 0 0 0-.75.75v3.75c0 .414.336.75.75.75Z",
     fields: [
-      { key: "topic", label: "홍보 제품 / 서비스명", kind: "text", required: true, placeholder: "예: 비만 치료제 ○○○" },
+      { key: "topic", label: "홍보 제품·서비스 분야", kind: "text", required: true, placeholder: "예: 비만 치료제" },
       { key: "conference", label: "학회명", kind: "text", placeholder: "예: 대한내과학회 추계학술대회 · 미정이면 비워두세요" },
       { key: "date", label: "참가 일정", kind: "text", placeholder: "날짜 또는 예정 월 · 미정이면 비워두세요" },
       { key: "place", label: "개최 장소", kind: "text", placeholder: "행사장명 또는 지역 · 미정이면 비워두세요" },
@@ -168,7 +168,7 @@ export const MARKETING_TYPES: MarketingType[] = [
     desc: "PSP·PAP 기획·운영",
     icon: "M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z",
     fields: [
-      { key: "topic", label: "대상 질환 / 제품명", kind: "text", required: true, placeholder: "예: 류마티스 관절염 / ○○○주" },
+      { key: "topic", label: "대상 질환 / 제품 분야", kind: "text", required: true, placeholder: "예: 류마티스 관절염 / 주사제" },
       { key: "programType", label: "프로그램 유형", kind: "single", options: ["PSP", "PAP", "PSP·PAP 통합", "상담 후 결정"] },
       { key: "pspKinds", label: "PSP 세부 유형", kind: "multi",
         options: ["콜센터", "간호사 방문프로그램", "병원 방문프로그램", "의료진 교육프로그램", "캠페인", "기타", "상담 후 결정"],
@@ -206,7 +206,7 @@ export const MARKETING_TYPES: MarketingType[] = [
     desc: "광고·콘텐츠·채널 운영",
     icon: "M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46",
     fields: [
-      { key: "topic", label: "홍보 제품 / 서비스명", kind: "text", required: true, placeholder: "예: 탈모 치료제 ○○○" },
+      { key: "topic", label: "홍보 제품·서비스 분야", kind: "text", required: true, placeholder: "예: 탈모 치료제" },
       { key: "purpose", label: "마케팅 목적", kind: "multi",
         options: ["브랜드·제품 인지도 향상", "질환 인식·정보 제공", "방문·유입 확대", "회원·참여자 모집", "문의·상담·구매 유도", "상담 후 결정"] },
       { key: "target", label: "주요 타깃", kind: "multi",
@@ -234,7 +234,7 @@ export const MARKETING_TYPES: MarketingType[] = [
     desc: "브로셔·리플렛·포스터 등",
     icon: "M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 0 1-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0 0 21 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 0 0-1.913-.247M6.34 18H5.25A2.25 2.25 0 0 1 3 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 0 1 1.913-.247m10.5 0a48.536 48.536 0 0 0-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5Zm-3 0h.008v.008H15V10.5Z",
     fields: [
-      { key: "topic", label: "제품명 / 인쇄물 용도", kind: "text", required: true, placeholder: "예: 고지혈증 치료제 ○○○ 제품 브로셔" },
+      { key: "topic", label: "제품 분야 / 인쇄물 용도", kind: "text", required: true, placeholder: "예: 고지혈증 치료제 제품 브로셔" },
       { key: "printKinds", label: "인쇄물 종류", kind: "multi",
         options: ["브로셔", "리플렛·전단", "포스터", "배너·X배너", "카탈로그·책자", "기타"],
         extra: { when: ["기타"], placeholder: "기타 인쇄물 종류" } },
