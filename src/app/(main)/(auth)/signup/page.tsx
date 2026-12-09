@@ -79,6 +79,27 @@ function SignupContent() {
   // 확인해 둔 상태로 주소만 바꿔 제출하는 구멍을 막는다.
   const [emailOk, setEmailOk] = useState<boolean | null>(null);
   const [emailChecking, setEmailChecking] = useState(false);
+  // 이메일 인증번호(56단계). 주소를 고치면 처음부터 다시 받는다.
+  const [codeSent, setCodeSent] = useState(false);
+  const [emailCode, setEmailCode] = useState("");
+  const [codeVerifying, setCodeVerifying] = useState(false);
+  // 인증한 시각. DB는 인증 후 30분 안의 가입만 받으므로 화면도 그 기준을 따른다.
+  const [emailVerifiedAt, setEmailVerifiedAt] = useState<number | null>(null);
+  const [codeNote, setCodeNote] = useState("");
+  const [resendLeft, setResendLeft] = useState(0);
+  useEffect(() => {
+    if (resendLeft <= 0) return;
+    const t = setTimeout(() => setResendLeft((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendLeft]);
+  const emailVerified =
+    emailVerifiedAt !== null && Date.now() - emailVerifiedAt < 29 * 60 * 1000;
+  const resetEmailCode = () => {
+    setCodeSent(false);
+    setEmailCode("");
+    setEmailVerifiedAt(null);
+    setCodeNote("");
+  };
   // 오류 문구는 폼 맨 위에 뜨는데 가입 버튼은 맨 아래에 있다. 눌러도
   // 화면 밖에서 뜨니 아무 반응이 없는 것처럼 보였다. 오류가 생기면
   // 그 자리로 데려간다.
@@ -255,6 +276,11 @@ function SignupContent() {
     const phoneDigits = form.phone.replace(/\D/g, "").length;
     if (phoneDigits < 10 || phoneDigits > 11) return "연락처를 정확히 입력해주세요.";
     if (!inviteInfo && emailOk !== true) return "이메일 중복확인을 해주세요.";
+    if (!emailVerified) {
+      return emailVerifiedAt !== null
+        ? "이메일 인증 후 30분이 지났습니다. 인증번호를 다시 받아주세요."
+        : "이메일로 받은 인증번호를 확인해주세요.";
+    }
     if (!inviteInfo && bizOk === false) return `${regNoLabel}를 다시 확인해주세요.`;
     // 동료 초대라면 회사가 이미 냈다. 운영자가 만든 회사에는 아직 없으므로
     // 초대로 들어왔더라도 첫 사람이 올려야 한다.
@@ -346,7 +372,14 @@ ${licenseError}
       );
       router.push("/login");
     } catch (err) {
-      setError(userMessage(err, "회원가입에 실패했습니다.", "회원가입"));
+      // 인증 기록이 없거나 만료되면 DB가 계정 생성을 거절한다(56단계).
+      // Supabase는 이를 "Database error saving new user"로만 돌려준다.
+      if (err instanceof Error && /Database error saving new user/i.test(err.message)) {
+        resetEmailCode();
+        setError("이메일 인증이 만료되었습니다. 인증번호를 다시 받아 확인한 뒤 가입해주세요.");
+      } else {
+        setError(userMessage(err, "회원가입에 실패했습니다.", "회원가입"));
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -524,7 +557,7 @@ ${licenseError}
                   name="email"
                   required
                   value={form.email}
-                  onChange={(e) => { handleChange(e); setEmailOk(null); }}
+                  onChange={(e) => { handleChange(e); setEmailOk(null); resetEmailCode(); }}
                   readOnly={!!inviteInfo}
                   placeholder="example@company.com"
                   className={`w-full min-w-0 rounded-lg border border-border px-4 py-3 text-sm outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary ${inviteInfo ? "bg-muted text-foreground/60" : "bg-background"}`}
@@ -560,8 +593,101 @@ ${licenseError}
                   </button>
                 )}
               </div>
-              {emailOk === true && (
-                <p className="mt-1 text-xs text-emerald-600">사용할 수 있는 이메일입니다.</p>
+              {emailOk === true && !codeSent && !emailVerified && (
+                <p className="mt-1 text-xs text-emerald-600">사용할 수 있는 이메일입니다. 인증번호를 받아 확인해주세요.</p>
+              )}
+
+              {/* 이메일 인증번호. 중복확인을 마쳤거나 초대로 주소가 정해진 경우에 연다. */}
+              {(inviteInfo || emailOk === true) && (
+                emailVerified ? (
+                  <p className="mt-2 text-xs font-medium text-emerald-600">✓ 이메일 인증을 마쳤습니다.</p>
+                ) : (
+                  <div className="mt-2 space-y-2">
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        maxLength={6}
+                        value={emailCode}
+                        onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, ""))}
+                        disabled={!codeSent}
+                        placeholder={codeSent ? "인증번호 6자리" : "먼저 인증번호를 받아주세요"}
+                        aria-label="이메일 인증번호"
+                        className="w-full min-w-0 rounded-lg border border-border bg-background px-4 py-3 text-sm outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary disabled:bg-muted"
+                      />
+                      {codeSent && (
+                        <button
+                          type="button"
+                          disabled={codeVerifying || emailCode.length !== 6}
+                          onClick={async () => {
+                            setCodeVerifying(true);
+                            setError("");
+                            try {
+                              const res = await fetch("/api/signup/email-code", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ action: "verify", email: form.email, code: emailCode }),
+                              });
+                              const data = await res.json().catch(() => ({}));
+                              if (!res.ok || !data.verified) throw new Error(data.message ?? "인증하지 못했습니다.");
+                              setEmailVerifiedAt(Date.now());
+                              setCodeNote("");
+                            } catch (err) {
+                              setCodeNote(err instanceof Error ? err.message : "인증하지 못했습니다.");
+                            } finally {
+                              setCodeVerifying(false);
+                            }
+                          }}
+                          className="shrink-0 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {codeVerifying ? "확인 중..." : "확인"}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={emailChecking || resendLeft > 0}
+                        onClick={async () => {
+                          setEmailChecking(true);
+                          setError("");
+                          setCodeNote("");
+                          try {
+                            const res = await fetch("/api/signup/email-code", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ action: "send", email: form.email }),
+                            });
+                            const data = await res.json().catch(() => ({}));
+                            if (!res.ok) {
+                              if (typeof data.retryAfter === "number") setResendLeft(data.retryAfter);
+                              throw new Error(data.message ?? "인증번호를 보내지 못했습니다.");
+                            }
+                            setCodeSent(true);
+                            setEmailCode("");
+                            setResendLeft(60);
+                            setCodeNote(
+                              data.devCode
+                                ? `[개발용] 메일 발송이 꺼져 있습니다. 인증번호: ${data.devCode}`
+                                : "인증번호를 보냈습니다. 10분 안에 입력해주세요. 메일이 안 보이면 스팸함도 확인해주세요."
+                            );
+                          } catch (err) {
+                            setCodeNote(err instanceof Error ? err.message : "인증번호를 보내지 못했습니다.");
+                          } finally {
+                            setEmailChecking(false);
+                          }
+                        }}
+                        className="shrink-0 whitespace-nowrap rounded-lg border border-border px-4 text-sm font-medium text-foreground/70 transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {resendLeft > 0
+                          ? `재발송 ${resendLeft}초`
+                          : codeSent
+                            ? "재발송"
+                            : "인증번호 받기"}
+                      </button>
+                    </div>
+                    {codeNote && <p className="text-xs text-foreground/70">{codeNote}</p>}
+                  </div>
+                )
               )}
               {inviteInfo && (
                 <p className="mt-1 text-xs text-primary">{inviteInfo.invitedBy}님이 {inviteInfo.company}으로 초대했습니다. 회사명과 사업자등록번호가 자동 입력되었습니다.</p>
@@ -960,12 +1086,13 @@ ${licenseError}
             // 초대로 들어오면 이메일은 이미 정해져 있어 중복확인이 없다.
             // 등록증은 회사에 아직 없을 때만 받는다.
             const needEmail = !inviteInfo && emailOk !== true;
+            const needCode = !needEmail && !emailVerified;
             const needLicense = (!inviteInfo || inviteInfo.needsLicense) && !license;
-            if (!needEmail && !needLicense) return null;
+            if (!needEmail && !needCode && !needLicense) return null;
             return (
               <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
                 가입하려면 먼저{" "}
-                {[needEmail && "이메일 중복확인", needLicense && `${regDocLabel} 첨부`]
+                {[needEmail && "이메일 중복확인", needCode && "이메일 인증", needLicense && `${regDocLabel} 첨부`]
                   .filter(Boolean)
                   .join(", ")}
                 이(가) 필요합니다.

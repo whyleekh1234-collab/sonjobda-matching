@@ -245,6 +245,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (/already\s*(been\s*)?registered/i.test(signUpError.message)) {
         throw new Error("이미 가입된 이메일입니다.");
       }
+      // 이메일 인증 기록이 없으면 DB 트리거가 계정 생성을 거절한다(56단계).
+      if (/Database error saving new user/i.test(signUpError.message)) {
+        throw new Error("Database error saving new user");
+      }
       throw new Error("회원가입에 실패했습니다. 입력값을 확인하고 다시 시도해주세요.");
     }
 

@@ -120,6 +120,19 @@ export async function POST(request: Request) {
   if (inviteErr || !invite) return fail("초대 생성", inviteErr?.message ?? "알 수 없음");
 
   // 2) 계정. 메일 인증 절차는 건너뛴다 — 운영자가 직접 만든 계정이다.
+  //    계정 생성 트리거(56단계)는 인증 기록을 요구하므로 서버가 확인 기록을
+  //    직접 넣는다. 계정이 만들어지면 트리거가 이 기록을 써 버린다.
+  const { data: verification } = await admin
+    .from("email_verifications")
+    .insert({
+      email: email.toLowerCase(),
+      purpose: "signup",
+      code_hash: "server",
+      expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+      used_at: new Date().toISOString(),
+    })
+    .select("id")
+    .single();
   const { data: created, error: createErr } = await admin.auth.admin.createUser({
     email,
     password,
@@ -128,6 +141,7 @@ export async function POST(request: Request) {
   });
   if (createErr || !created.user) {
     await admin.from("company_invites").delete().eq("id", invite.id);
+    if (verification) await admin.from("email_verifications").delete().eq("id", verification.id);
     const reason = createErr?.message ?? "알 수 없음";
     if (/already|registered|exists/i.test(reason)) {
       return NextResponse.json({ message: "이미 가입된 이메일입니다." }, { status: 400 });

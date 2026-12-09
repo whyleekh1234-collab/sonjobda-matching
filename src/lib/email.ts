@@ -111,6 +111,20 @@ export function findEmailCodeTemplate(code: string) {
   );
 }
 
+export function signupCodeTemplate(code: string) {
+  return layout(
+    "회원가입 이메일 인증번호",
+    `<p style="margin:0 0 20px;font-size:14px;line-height:1.7;color:#4c5766">
+       손잡다매칭 회원가입 화면에 아래 인증번호를 입력해주세요.
+     </p>
+     <p style="margin:0 0 20px;padding:16px;background:#f1f5f9;border-radius:8px;
+               font-size:28px;font-weight:700;letter-spacing:6px;text-align:center">${code}</p>
+     <p style="margin:0;font-size:13px;color:#7b8695">
+       10분 안에 입력해주세요. 본인이 요청하지 않았다면 이 메일을 무시하시면 됩니다.
+     </p>`
+  );
+}
+
 export function inviteTemplate(companyName: string, invitedBy: string, link: string) {
   return layout(
     `${companyName} 멤버로 초대되었습니다`,

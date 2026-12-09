@@ -48,6 +48,7 @@ import type { MatchingRequest, Notice } from "@/types/auth";
 import { toast } from "@/components/ui/Toast";
 import { confirmDialog } from "@/components/ui/Confirm";
 import { promptDialog } from "@/components/ui/Prompt";
+import { isFreeMail } from "@/lib/freeMail";
 
 type Tab = "overview" | "users" | "matching" | "matched" | "inquiries" | "notices" | "ads" | "notifications" | "failures" | "reports" | "operators";
 // 주소(?tab=)로 열 수 있는 이름을 여기서 받는다. 빠진 이름은 전체 현황으로
@@ -922,7 +923,7 @@ export default function AdminDashboard() {
                         <div className="flex items-center gap-3">
                           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground/60">{user.name?.charAt(0) || "?"}</div>
                           <div>
-                            <p className="text-sm font-medium text-foreground">{user.name}</p>
+                            <p className="text-sm font-medium text-foreground">{user.name}{isFreeMail(user.email) && <FreeMailBadge />}</p>
                             <p className="text-xs text-foreground/60">{user.company}</p>
                           </div>
                         </div>
@@ -1163,7 +1164,7 @@ export default function AdminDashboard() {
                       <tr key={user.id} className="border-b border-border last:border-0 hover:bg-muted/30">
                         <td data-label="회원번호" className="px-4 py-3"><span className="font-mono text-xs text-foreground/60">{user.memberCode || "-"}</span></td>
                         <td data-label="담당자명" className="px-4 py-3"><button onClick={() => setSelectedUser(user)} className="font-medium text-primary hover:underline">{user.name}</button></td>
-                        <td data-label="ID" className="px-4 py-3 text-primary/80">{user.email}</td>
+                        <td data-label="ID" className="px-4 py-3 text-primary/80">{user.email}{isFreeMail(user.email) && <FreeMailBadge />}</td>
                         <td data-label="회사명" className="px-4 py-3 text-foreground/70">{user.company}</td>
                         <td data-label="유형" className="px-4 py-3">
                           <div className="flex gap-1">
@@ -2880,7 +2881,16 @@ export default function AdminDashboard() {
               <div className="grid grid-cols-2 gap-x-6 gap-y-5">
                 <InfoRow label="회원번호" value={selectedUser.memberCode || "-"} />
                 <InfoRow label="담당자명" value={selectedUser.name} />
-                <InfoRow label="이메일" value={selectedUser.email} />
+                <div>
+                  <p className="text-sm text-foreground/60">이메일</p>
+                  <p className="mt-1 break-all text-base font-medium text-foreground">
+                    {selectedUser.email}
+                    {isFreeMail(selectedUser.email) && <FreeMailBadge />}
+                  </p>
+                  {isFreeMail(selectedUser.email) && (
+                    <p className="mt-1 text-xs text-amber-700">회사 도메인이 아닌 무료 메일입니다. 승인할 때 참고하세요.</p>
+                  )}
+                </div>
                 <InfoRow label="회사명" value={selectedUser.company} />
                 <InfoRow label="연락처" value={selectedUser.phone || "-"} />
                 <InfoRow label="사업자등록번호" value={selectedUser.businessNumber || "-"} />
@@ -3015,6 +3025,15 @@ export default function AdminDashboard() {
         </div>
       )}
     </div>
+  );
+}
+
+// 회사 도메인이 아닌 무료 메일(gmail, naver 등)로 가입한 회원. 막지는 않고 승인할 때 참고한다.
+function FreeMailBadge() {
+  return (
+    <span className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 align-middle text-[11px] font-medium text-amber-700">
+      무료 메일
+    </span>
   );
 }
 
