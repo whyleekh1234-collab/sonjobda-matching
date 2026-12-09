@@ -1849,7 +1849,7 @@ function NewRequestForm() {
                 <div>
                   <label className="block text-sm font-medium text-foreground">추가 요구사항</label>
                   <textarea value={additionalNotes} onChange={(e) => setAdditionalNotes(e.target.value)}
-                    rows={3} placeholder="위에서 다루지 않은 특별한 요구사항이나 주의사항을 입력해주세요..."
+                    rows={3} placeholder="위에서 다루지 않은 특별한 요구사항이나 주의사항을 입력해주세요."
                     className="mt-1 w-full resize-none rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
                   <p className="mt-1 text-xs text-amber-600">매칭 전 파트너사에게 공개됩니다. 회사명·제품 브랜드명·담당자 연락처는 적지 마세요.</p>
                 </div>
