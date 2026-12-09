@@ -5,7 +5,9 @@ import { breakAfterSlash } from "@/lib/text";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
-import { createRequest, updateRequest, getRequest, getCompanyPartnerCategories } from "@/lib/data/requests";
+import { createRequest, updateRequest, getRequest, getCompanyPartnerCategories, saveRequestPrivate, getRequestPrivate } from "@/lib/data/requests";
+import RequestDescription, { mark } from "@/components/request/RequestDescription";
+import { findIdentityRisks } from "@/lib/identityCheck";
 import { toast } from "@/components/ui/Toast";
 import { userMessage } from "@/lib/errorMessage";
 import { confirmDialog } from "@/components/ui/Confirm";
@@ -573,6 +575,9 @@ function NewRequestForm() {
   const [priority, setPriority] = useState("normal");
   const [startDate, setStartDate] = useState("");
   const [attachment, setAttachment] = useState<{ name: string; data: string } | null>(null);
+  // 파트너사 화면 미리보기와 제출 전 확인(비공개 매칭).
+  const [showPreview, setShowPreview] = useState(false);
+  const [identityChecked, setIdentityChecked] = useState(false);
   const [additionalNotes, setAdditionalNotes] = useState("");
   const [monitoringCount, setMonitoringCount] = useState("");
   const [taskDetails, setTaskDetails] = useState<Record<string, string[]>>({});
@@ -730,8 +735,13 @@ function NewRequestForm() {
       if (!alive || !req) return;
       setEditRequestId(editId);
       if (req.formData) {
-        // 저장된 폼 데이터로 모든 필드 복원
-        applyFormData(req.formData);
+        // 저장된 폼 데이터로 모든 필드 복원. 매칭 후 공개 칸은 따로 저장돼
+        // 있어 합친다(54단계).
+        const formData = req.formData;
+        getRequestPrivate(editId).then((p) => {
+          if (alive) applyFormData({ ...formData, ...(p?.data ?? {}), step: 2 });
+        });
+        applyFormData(formData);
       } else {
         // 폼 데이터가 없는 경우 description에서 파싱 (하위 호환)
         const categoryMap: Record<string, string> = {
@@ -817,7 +827,7 @@ function NewRequestForm() {
         }
         if (!insurancePeriod.trim()) return "예상 보험 기간을 입력해주세요.";
         if (!insContractorType) return "계약자 유형을 선택해주세요.";
-        if (!insContractorId.trim()) return insContractorType === "individual" ? "주민등록번호를 입력해주세요." : "사업자등록번호를 입력해주세요.";
+        if (insContractorType === "corporation" && !insContractorId.trim()) return "사업자등록번호를 입력해주세요.";
       } else if (serviceType === "material") {
         if (!matKind) return "원료 구분을 선택해주세요.";
         if (!matName.trim()) return "원료명(성분명)을 입력해주세요.";
@@ -858,17 +868,9 @@ function NewRequestForm() {
     setStep(step + 1);
   };
 
-  const handleSubmit = async () => {
-    if (!user || isSubmitting) return;
-    const categoryMap: Record<string, string> = {
-      cro: "CRO", "cmo-cdmo": "CMO/CDMO", smo: "SMO", ra: "RA/인허가", insurance: "기업보험", supply: "소모품 공급", material: "원료·첨가제 공급", marketing: "마케팅 대행",
-    };
-    // 의뢰 고유번호(RQ-)는 DB 시퀀스가 붙인다. 예전처럼 기존 최대값+1로
-    // 만들면 두 회사가 동시에 제출할 때 같은 번호가 나온다.
-    const payload = {
-      title: projectName,
-      category: categoryMap[serviceType] || serviceType,
-      description: [
+  // 의뢰서 본문 줄. 제출과 미리보기가 같은 것을 쓴다 — 미리보기가 실제와
+  // 달라지면 미리보기를 둔 의미가 없다.
+  const buildLines = (): string[] => [
         serviceType === "cmo-cdmo"
           ? `구분: ${cmoCategoryOptions.find((c) => c.value === cmoCategory)?.label || "-"}`
           : serviceType === "marketing"
@@ -948,10 +950,36 @@ function NewRequestForm() {
         `희망 업무 시작일: ${startDate}`,
         monitoringCount ? `기관당 예측 모니터링 횟수: ${monitoringCount}회` : "",
         additionalNotes ? `추가 요구사항: ${additionalNotes}` : "",
-      ].filter(Boolean).join("\n"),
+  ].filter(Boolean) as string[];
+
+  // 제목과 공개되는 본문에서 회사가 드러날 수 있는 부분. 기업보험의
+  // 사업자등록번호는 일부러 공개하는 칸이라 빼고 본다.
+  const identityRisks = () => {
+    const { publicLines } = splitPrivateLines(buildLines());
+    const text = [projectName, ...publicLines.filter((l) => !l.startsWith("사업자등록번호:"))].join("\n");
+    return findIdentityRisks(text, user?.company);
+  };
+
+  const handleSubmit = async () => {
+    if (!user || isSubmitting) return;
+    if (!identityChecked) {
+      toast("회사를 알 수 있는 정보가 없는지 확인하고 체크해주세요.");
+      return;
+    }
+    const categoryMap: Record<string, string> = {
+      cro: "CRO", "cmo-cdmo": "CMO/CDMO", smo: "SMO", ra: "RA/인허가", insurance: "기업보험", supply: "소모품 공급", material: "원료·첨가제 공급", marketing: "마케팅 대행",
+    };
+    // 의뢰 고유번호(RQ-)는 DB 시퀀스가 붙인다. 예전처럼 기존 최대값+1로
+    // 만들면 두 회사가 동시에 제출할 때 같은 번호가 나온다.
+    const { publicLines, privateLines } = splitPrivateLines(buildLines());
+    const { publicData, privateData } = splitPrivateData(getDraftData());
+    const payload = {
+      title: projectName,
+      category: categoryMap[serviceType] || serviceType,
+      description: publicLines.join("\n"),
       budget,
       deadline: startDate,
-      formData: getDraftData(),
+      formData: publicData,
     };
 
     const confirmMessage = editRequestId
@@ -961,10 +989,17 @@ function NewRequestForm() {
 
     setIsSubmitting(true);
     try {
+      let savedId = editRequestId;
       if (editRequestId) {
         await updateRequest(editRequestId, payload);
       } else {
-        await createRequest(payload, user.companyId, user.id);
+        savedId = (await createRequest(payload, user.companyId, user.id)).id;
+      }
+      // 매칭 확정 후 공개 칸(54단계). requests와 따로 저장한다. 실패해도 의뢰는
+      // 이미 올라갔고 그 칸이 파트너사에게 새지는 않는다 — 다시 적게 알린다.
+      if (savedId) {
+        try { await saveRequestPrivate(savedId, privateData, privateLines); }
+        catch { toast("일부 정보(매칭 후 공개 항목)를 저장하지 못했습니다. 의뢰 수정에서 다시 입력해주세요."); }
       }
       clearDraft();
       toast(editRequestId ? "견적 요청이 수정되었습니다." : "견적요청이 제출되었습니다.");
@@ -1190,6 +1225,7 @@ function NewRequestForm() {
               </div>
               <p className="mt-1 text-sm text-foreground/50">프로젝트의 기본 정보를 입력해주세요</p>
               <p className="mt-1 text-xs text-red-400">* 표시는 필수 입력 항목입니다</p>
+              <PublicNotice />
               {serviceType === "insurance" && (
                 <div className="mt-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
                   <p className="text-sm text-primary">기업보험 가입 업무는 국내최초 GA보험사 <a href="https://www.kfg.co.kr" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary-dark">KFG</a>가 전담합니다. (보험대리점 등록번호 : 2001088108호)</p>
@@ -1202,6 +1238,7 @@ function NewRequestForm() {
                     placeholder={serviceType === "cro" ? "예: Phase II 고혈압 치료제 임상시험" : serviceType === "cmo-cdmo" ? "예: 바이오시밀러 위탁생산" : serviceType === "smo" ? "예: 의료기기 확증 임상시험 SMO" : serviceType === "ra" ? "예: 의료기기 3등급 인허가" : serviceType === "insurance" ? "예: 임상시험 책임배상보험 가입" : serviceType === "supply" ? "예: 임상시험용 소모품 공급" : serviceType === "material" ? "예: 원료의약품 공급처 발굴" : serviceType === "marketing" ? "예: 심포지엄 대행" : "프로젝트명을 입력하세요"} maxLength={100}
                     className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
                   <p className="mt-1 text-xs text-primary/60">숫자/문자(한영)/기호 제한 없음 / 최소 5자 이상</p>
+                  <p className="mt-0.5 text-xs text-amber-600">파트너사 목록에 그대로 보이는 제목입니다. 회사명·제품 브랜드명은 넣지 마세요.</p>
                 </div>
                 {/* 임상시험 목적 - CRO/SMO/CMO-CDMO/RA */}
                 {["cro", "smo", "cmo-cdmo"].includes(serviceType) && (
@@ -1355,7 +1392,7 @@ function NewRequestForm() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-foreground">실시기관명 *</label>
+                      <label className="block text-sm font-medium text-foreground">실시기관명 * <span className="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">매칭 확정 후 공개</span></label>
                       <input type="text" value={insSiteNames} onChange={(e) => setInsSiteNames(e.target.value)}
                         placeholder="예: 서울대학교병원, 연세대학교 세브란스병원" className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
                       <p className="mt-1 text-xs text-foreground/60">여러 기관은 쉼표(,)로 구분해주세요</p>
@@ -1396,28 +1433,29 @@ function NewRequestForm() {
                             isSelected={(v) => insContractorType === v}
                             onPick={(v) => { setInsContractorType(v); setInsContractorId(""); }} />
                         </div>
-                        {insContractorType && (
+                        {/* 주민등록번호는 받지 않는다. 법령 근거 없이 수집할 수 없는
+                            정보다(개인정보보호법 제24조의2). 매칭 후 보험사가 직접 받는다. */}
+                        {insContractorType === "individual" && (
+                          <p className="rounded-lg bg-muted px-3 py-2 text-xs leading-relaxed text-foreground/60">
+                            개인 계약자의 주민등록번호는 여기서 받지 않습니다. 매칭이 확정되면 보험사가 직접 확인합니다.
+                          </p>
+                        )}
+                        {insContractorType === "corporation" && (
                           <div>
                             <label className="block text-sm font-medium text-foreground">
-                              {insContractorType === "individual" ? "주민등록번호" : "사업자등록번호"} *
+                              사업자등록번호 *
                             </label>
                             <input type="text" inputMode="numeric" value={insContractorId}
                               onChange={(e) => {
-                                const digits = e.target.value.replace(/\D/g, "");
-                                if (insContractorType === "individual") {
-                                  const d = digits.slice(0, 13);
-                                  setInsContractorId(d.length <= 6 ? d : `${d.slice(0, 6)}-${d.slice(6)}`);
-                                } else {
-                                  const d = digits.slice(0, 10);
-                                  if (d.length <= 3) setInsContractorId(d);
-                                  else if (d.length <= 5) setInsContractorId(`${d.slice(0, 3)}-${d.slice(3)}`);
-                                  else setInsContractorId(`${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}`);
-                                }
+                                const d = e.target.value.replace(/\D/g, "").slice(0, 10);
+                                if (d.length <= 3) setInsContractorId(d);
+                                else if (d.length <= 5) setInsContractorId(`${d.slice(0, 3)}-${d.slice(3)}`);
+                                else setInsContractorId(`${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}`);
                               }}
-                              placeholder={insContractorType === "individual" ? "000000-0000000" : "000-00-00000"}
-                              maxLength={insContractorType === "individual" ? 14 : 12}
+                              placeholder="000-00-00000"
+                              maxLength={12}
                               className="mt-1 w-full max-w-xs rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
-                            <p className="mt-1 text-xs text-amber-600">※ 보험사 견적 산출을 위한 필수 정보입니다.</p>
+                            <p className="mt-1 text-xs text-amber-600">※ 보험사 견적 산출을 위한 필수 정보입니다. 견적을 내야 해서 매칭 전에도 기업보험 파트너사(보험사)에게 보입니다.</p>
                           </div>
                         )}
                       </>
@@ -1492,12 +1530,12 @@ function NewRequestForm() {
                       <>
                         <div className="grid grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-sm font-medium text-foreground">임상코드번호</label>
+                            <label className="block text-sm font-medium text-foreground">임상코드번호 <span className="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">매칭 확정 후 공개</span></label>
                             <input type="text" value={printClinicalCode} onChange={(e) => setPrintClinicalCode(e.target.value)}
                               placeholder="예: 1706CLG013" className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-foreground">해당 기관</label>
+                            <label className="block text-sm font-medium text-foreground">해당 기관 <span className="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">매칭 확정 후 공개</span></label>
                             <input type="text" value={printSites} onChange={(e) => setPrintSites(e.target.value)}
                               placeholder="예: 서울대병원, 세브란스병원" className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
                           </div>
@@ -1511,7 +1549,7 @@ function NewRequestForm() {
                     )}
                     {supplyType && (
                       <div>
-                        <label className="block text-sm font-medium text-foreground">배송 장소</label>
+                        <label className="block text-sm font-medium text-foreground">배송 장소 <span className="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">매칭 확정 후 공개</span></label>
                         <div className="mt-1 flex gap-2">
                           <input type="text" value={printDeliveryAddress} onChange={(e) => setPrintDeliveryAddress(e.target.value)}
                             placeholder="주소 검색을 눌러 주소를 입력하세요" className="flex-1 rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
@@ -1796,6 +1834,7 @@ function NewRequestForm() {
                   <textarea value={additionalNotes} onChange={(e) => setAdditionalNotes(e.target.value)}
                     rows={3} placeholder="위에서 다루지 않은 특별한 요구사항이나 주의사항을 입력해주세요..."
                     className="mt-1 w-full resize-none rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
+                  <p className="mt-1 text-xs text-amber-600">매칭 전 파트너사에게 공개됩니다. 회사명·제품 브랜드명·담당자 연락처는 적지 마세요.</p>
                 </div>
               </div>
             </div>
@@ -1806,6 +1845,29 @@ function NewRequestForm() {
             <div>
               <h2 className="text-lg font-bold text-foreground">견적 요청서 최종 검토</h2>
               <p className="mt-1 text-sm text-foreground/50">입력하신 정보를 확인하고 견적 요청을 제출하세요</p>
+              {(() => {
+                const risks = identityRisks();
+                return (
+                  <div className={`mt-4 rounded-xl border p-4 ${risks.length > 0 ? "border-amber-300 bg-amber-50" : "border-primary/20 bg-primary/5"}`}>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className={`text-sm font-semibold ${risks.length > 0 ? "text-amber-800" : "text-primary"}`}>
+                          {risks.length > 0 ? `회사가 드러날 수 있는 부분이 ${risks.length}곳 있습니다` : "파트너사에게는 회사명 없이 이렇게 보입니다"}
+                        </p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-foreground/60">
+                          {risks.length > 0
+                            ? risks.map((r) => `${r.why} 「${r.text}」`).join(", ")
+                            : "제출 전에 파트너사 화면으로 한 번 확인해 보세요."}
+                        </p>
+                      </div>
+                      <button type="button" onClick={() => setShowPreview(true)}
+                        className="flex-shrink-0 rounded-lg border border-primary bg-white px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5">
+                        파트너사에게 보이는 화면
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()}
               <div className="mt-6 space-y-6">
                 <div className="border-b border-border pb-4">
                   <h3 className="text-base font-bold text-foreground">서비스 유형</h3>
@@ -1968,6 +2030,14 @@ function NewRequestForm() {
                   )}
                 </div>
               </div>
+              <label className="mt-6 flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-background p-4">
+                <input type="checkbox" checked={identityChecked} onChange={(e) => setIdentityChecked(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 flex-shrink-0 accent-primary" />
+                <span className="text-sm leading-relaxed text-foreground/80">
+                  제목과 직접 쓴 내용에 <b>회사명·제품 브랜드명·담당자 연락처</b> 등 우리 회사를 알 수 있는 정보가 없는지 확인했습니다.
+                  <span className="block text-xs text-foreground/50">의뢰 내용은 매칭 전에도 해당 분야 파트너사에게 공개되고, 회사명과 연락처는 최종 매칭 후에만 공개됩니다.</span>
+                </span>
+              </label>
             </div>
           )}
         </div>
@@ -1997,14 +2067,73 @@ function NewRequestForm() {
               다음 단계
             </button>
           ) : (
-            <button onClick={handleSubmit}
-              className="inline-flex h-11 min-w-[128px] items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-primary-dark">
+            <button onClick={handleSubmit} aria-disabled={!identityChecked}
+              className={`inline-flex h-11 min-w-[128px] items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-primary-dark ${identityChecked ? "" : "opacity-50"}`}>
               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" /></svg>
               {editRequestId ? "수정 완료" : "견적 요청 제출"}
             </button>
           )}
         </div>
       </div>
+
+      {/* 파트너사에게 보이는 화면 미리보기. 파트너사 「받은의뢰관리」 상세와 같은
+          부품(RequestDescription)을 쓴다. */}
+      {showPreview && (() => {
+        const { publicLines, privateLines } = splitPrivateLines(buildLines());
+        const risks = identityRisks().map((r) => r.text);
+        const category = serviceTypes.find((t) => t.id === serviceType)?.label ?? "";
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setShowPreview(false)}>
+            <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold text-primary">미리보기 · 파트너사에게 보이는 화면</p>
+                  <p className="mt-0.5 text-xs text-foreground/50">노란색은 회사가 드러날 수 있는 부분입니다.</p>
+                </div>
+                <button type="button" onClick={() => setShowPreview(false)} className="rounded-lg p-1 text-foreground/60 hover:bg-muted" aria-label="닫기">
+                  <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+              </div>
+              <div className="mt-5 space-y-4">
+                <span className="inline-block rounded-lg bg-muted px-2.5 py-1 text-xs font-medium text-foreground/60">{category}</span>
+                <h3 className="text-lg font-bold text-foreground">{mark(projectName, risks)}</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="rounded-xl border border-border p-4">
+                    <p className="text-sm text-foreground/60">의뢰사</p>
+                    <p className="mt-1 text-base font-semibold text-foreground">의뢰사 비공개 <span className="text-xs font-normal text-foreground/60">(매칭 성사 후 공개)</span></p>
+                  </div>
+                  <div className="rounded-xl border border-border p-4">
+                    <p className="text-sm text-foreground/60">예산</p>
+                    <p className="mt-1 text-base font-semibold text-primary">{budget || "-"}</p>
+                  </div>
+                  <div className="rounded-xl border border-border p-4">
+                    <p className="text-sm text-foreground/60">희망 마감일</p>
+                    <p className="mt-1 text-base font-semibold text-foreground">{startDate ? new Date(startDate + "T00:00:00").toLocaleDateString("ko-KR") : "미정"}</p>
+                  </div>
+                  <div className="rounded-xl border border-border p-4">
+                    <p className="text-sm text-foreground/60">등록일</p>
+                    <p className="mt-1 text-base font-semibold text-foreground">{new Date().toLocaleDateString("ko-KR")}</p>
+                  </div>
+                </div>
+                <RequestDescription description={publicLines.join("\n")} risks={risks} />
+                {privateLines.length > 0 && (
+                  <div className="rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 p-4">
+                    <p className="text-sm font-semibold text-emerald-800">매칭 확정 후에만 공개되는 정보</p>
+                    <p className="mt-0.5 text-xs text-emerald-800/70">아래 내용은 지금 파트너사에게 보이지 않고, 최종 매칭된 한 곳에만 공개됩니다.</p>
+                    <ul className="mt-2 space-y-1 text-sm text-foreground/70">
+                      {privateLines.map((l) => <li key={l}>{l}</li>)}
+                    </ul>
+                  </div>
+                )}
+              </div>
+              <div className="mt-6 flex justify-end">
+                <button type="button" onClick={() => setShowPreview(false)}
+                  className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark">확인</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* 임시저장 불러오기 모달 */}
       {showDraftModal && (
@@ -2042,6 +2171,44 @@ function NewRequestForm() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// ── 비공개 매칭 도우미 ─────────────────────────────────────────
+
+// 매칭 확정 후에만 공개하는 칸(54단계). 적는 순간 의뢰사가 드러난다.
+// 기업보험 사업자등록번호는 보험사 견적에 필요해 여기 넣지 않는다.
+const PRIVATE_LABELS = ["실시기관명", "임상코드번호", "해당 기관", "배송 장소"];
+const PRIVATE_KEYS = ["insSiteNames", "printClinicalCode", "printSites", "printDeliveryAddress"];
+
+function splitPrivateLines(lines: string[]) {
+  const isPrivate = (l: string) => PRIVATE_LABELS.some((p) => l.startsWith(`${p}: `));
+  // 주민등록번호는 어디에도 남기지 않는다(예전 임시저장에 남아 있을 수 있다).
+  const kept = lines.filter((l) => !l.startsWith("주민등록번호:"));
+  return { publicLines: kept.filter((l) => !isPrivate(l)), privateLines: kept.filter(isPrivate) };
+}
+
+function splitPrivateData(data: Record<string, unknown>) {
+  const publicData: Record<string, unknown> = {};
+  const privateData: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(data)) {
+    if (PRIVATE_KEYS.includes(k)) privateData[k] = v;
+    else publicData[k] = v;
+  }
+  if (publicData.insContractorType === "individual") delete publicData.insContractorId;
+  return { publicData, privateData };
+}
+
+// 2단계 머리의 안내. 글을 쓰기 전에 한 번 알린다.
+function PublicNotice() {
+  return (
+    <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+      <p className="text-sm font-semibold text-amber-800">직접 쓰는 내용은 매칭 전에 파트너사에게 공개됩니다</p>
+      <p className="mt-0.5 text-xs leading-relaxed text-amber-800/80">
+        회사명과 연락처는 최종 매칭 후에만 공개됩니다. 제목이나 설명에 회사명·제품 브랜드명·담당자 연락처를 적으면
+        그 전에 회사가 드러납니다. 「매칭 확정 후 공개」 표시가 있는 칸은 매칭된 한 곳에만 보입니다.
+      </p>
     </div>
   );
 }

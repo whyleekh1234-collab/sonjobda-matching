@@ -477,3 +477,24 @@ export async function getCompanyPartnerCategories(companyId: string): Promise<st
   if (error) throw new Error(error.message);
   return (data ?? []) as string[];
 }
+
+// ── 매칭 확정 후 공개 칸(54단계) ─────────────────────────────
+// 적는 순간 의뢰사가 드러나는 칸(임상코드번호, 배송 장소 등)은 requests에
+// 넣지 않고 따로 둔다. 매칭 전 파트너사는 읽을 수 없다.
+
+export interface RequestPrivate { data: Record<string, unknown> | null; lines: string[] }
+
+export async function saveRequestPrivate(requestId: string, data: Record<string, unknown>, lines: string[]): Promise<void> {
+  const { error } = await createClient().rpc("save_request_private", {
+    p_request_id: requestId, p_data: data, p_lines: lines,
+  });
+  if (error) throw new Error(error.message);
+}
+
+// 볼 수 없거나 없으면 null. 함수가 아직 없을 때(54단계 전)도 null.
+export async function getRequestPrivate(requestId: string): Promise<RequestPrivate | null> {
+  const { data, error } = await createClient().rpc("get_request_private", { p_request_id: requestId });
+  if (error) return null;
+  const row = ((data ?? []) as { data: Record<string, unknown> | null; lines: string[] | null }[])[0];
+  return row ? { data: row.data, lines: row.lines ?? [] } : null;
+}

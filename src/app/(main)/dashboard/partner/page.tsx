@@ -19,6 +19,8 @@ import {
   markNotificationRead as markNotificationReadApi,
 } from "@/lib/data/notices";
 import MatchContactPanel from "@/components/dashboard/MatchContact";
+import RequestDescription from "@/components/request/RequestDescription";
+import { getRequestPrivate } from "@/lib/data/requests";
 import { quoteStatusLabels, defaultTimeline } from "@/types/matching";
 import type { MatchRequest, Quote, QuoteStatus, TimelineItem } from "@/types/matching";
 import type { Notice, Notification } from "@/types/auth";
@@ -51,6 +53,15 @@ export default function PartnerDashboard() {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [selectedRequest, setSelectedRequest] = useState<MatchRequest | null>(null);
+  // 매칭 확정 후에만 열리는 의뢰서 칸(54단계). 매칭 전이면 DB가 빈 결과를 준다.
+  const [privateLines, setPrivateLines] = useState<string[]>([]);
+  useEffect(() => {
+    setPrivateLines([]);
+    if (!selectedRequest) return;
+    let alive = true;
+    getRequestPrivate(selectedRequest.id).then((p) => { if (alive) setPrivateLines(p?.lines ?? []); });
+    return () => { alive = false; };
+  }, [selectedRequest]);
   const [searchTerm, setSearchTerm] = useState("");
   const [requests, setRequests] = useState<MatchRequest[]>([]);
   const [quoteForm, setQuoteForm] = useState({
@@ -988,32 +999,11 @@ export default function PartnerDashboard() {
                 </div>
               </div>
 
-              {/* 상세 내용 */}
-              <div className="rounded-xl border border-border bg-muted/30 p-5">
-                <h4 className="text-base font-semibold text-foreground">상세 내용</h4>
-                <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3">
-                  {selectedRequest.description.split("\n").map((line, i) => {
-                    if (!line.trim()) return null;
-                    const isSubItem = line.startsWith("  -");
-                    if (isSubItem) {
-                      return <p key={i} className="col-span-2 pl-4 text-sm text-foreground/50">{line.trim()}</p>;
-                    }
-                    const parts = line.split(": ");
-                    if (parts.length >= 2) {
-                      const label = parts[0];
-                      const value = parts.slice(1).join(": ");
-                      const isLong = value.length > 30 || label === "위탁업무" || label === "추가 요구사항";
-                      return (
-                        <div key={i} className={isLong ? "col-span-2" : ""}>
-                          <p className="text-sm text-foreground/60">{label}</p>
-                          <p className="mt-0.5 text-base font-medium text-foreground">{value}</p>
-                        </div>
-                      );
-                    }
-                    return <p key={i} className="col-span-2 text-base text-foreground/70">{line}</p>;
-                  })}
-                </div>
-              </div>
+              {/* 상세 내용. 의뢰사의 미리보기와 같은 부품이다. */}
+              <RequestDescription description={selectedRequest.description} />
+              {privateLines.length > 0 && (
+                <RequestDescription title="매칭 확정 후 공개된 정보" description={privateLines.join("\n")} />
+              )}
             </div>
 
             {/* 견적 작성 or 제출 완료 상태 */}
