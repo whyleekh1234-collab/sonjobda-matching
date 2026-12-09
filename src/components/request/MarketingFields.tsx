@@ -1,10 +1,11 @@
 "use client";
 
-import { ChoiceCards, ChoiceChips } from "@/components/request/Choice";
+import { ChoiceCards, ChoiceChips, MultiBadge } from "@/components/request/Choice";
 import {
   EXCLUSIVE_OPTIONS,
   MARKETING_TYPES,
   isFieldVisible,
+  isTextVisible,
   type MarketingAnswer,
   type MarketingAnswers,
   type MarketingField,
@@ -60,8 +61,7 @@ export default function MarketingFields({ types, answers, onTypesChange, onAnswe
     <div className="space-y-6">
       <div>
         <div className="flex items-baseline justify-between gap-3">
-          <label className="block text-sm font-medium text-foreground">마케팅 유형 *</label>
-          <span className="text-xs text-foreground/50">여러 개 선택할 수 있습니다</span>
+          <label className="block text-sm font-medium text-foreground">마케팅 유형 *<MultiBadge /></label>
         </div>
         <ChoiceCards
           multi
@@ -88,15 +88,14 @@ export default function MarketingFields({ types, answers, onTypesChange, onAnswe
               {t.fields.filter((f) => isFieldVisible(f, a)).map((f) => {
                 const sel = Array.isArray(a[f.key]) ? (a[f.key] as string[]) : a[f.key] ? [a[f.key] as string] : [];
                 const showExtra = f.extra && sel.some((s) => f.extra!.when.includes(s));
+                const showText = isTextVisible(f, a);
                 const required = f.kind !== "text" || f.required;
                 return (
                   <div key={f.key}>
-                    <div className="flex items-baseline justify-between gap-3">
-                      <label className="block text-sm font-medium text-foreground">
-                        {f.label}{required && " *"}
-                      </label>
-                      {f.kind === "multi" && <span className="text-xs text-foreground/40">여러 개 선택</span>}
-                    </div>
+                    <label className="block text-sm font-medium text-foreground">
+                      {f.label}{required && " *"}
+                      {f.kind === "multi" && <MultiBadge />}
+                    </label>
 
                     {f.kind === "text" && (
                       <input
@@ -113,23 +112,24 @@ export default function MarketingFields({ types, answers, onTypesChange, onAnswe
                       <p className="mt-1 text-xs text-amber-600">매칭 전 파트너사에게 그대로 보이는 내용입니다. 회사명·제품 브랜드명은 넣지 마세요.</p>
                     )}
 
-                    {f.text && (
-                      <input
-                        type="text"
-                        value={String(a[`${f.key}__text`] ?? "")}
-                        onChange={(e) => setAnswer(t.key, `${f.key}__text`, e.target.value)}
-                        placeholder={f.text.placeholder}
-                        maxLength={100}
-                        className={`mt-1 ${inputClass}`}
-                      />
-                    )}
-
                     {f.options && (
                       <ChoiceChips
                         multi={f.kind === "multi"}
                         options={f.options}
                         isSelected={(o) => sel.includes(o)}
                         onPick={(o) => pick(t.key, f, o)}
+                      />
+                    )}
+
+                    {/* 선택에 딸린 입력칸은 고른 뒤 그 아래에 연다. */}
+                    {showText && f.text && (
+                      <input
+                        type="text"
+                        value={String(a[`${f.key}__text`] ?? "")}
+                        onChange={(e) => setAnswer(t.key, `${f.key}__text`, e.target.value)}
+                        placeholder={f.text.placeholder}
+                        maxLength={100}
+                        className={`mt-2 ${inputClass}`}
                       />
                     )}
 

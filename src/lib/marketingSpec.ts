@@ -27,7 +27,8 @@ export type MarketingField = {
   // 값은 `${key}__extra`에 담긴다.
   extra?: { when: string[]; placeholder: string; numeric?: boolean };
   // 선택과 함께 글자도 받는 항목(개최 지역·장소). 값은 `${key}__text`.
-  text?: { placeholder: string };
+  // when에 든 선택지를 골랐을 때만 칸을 연다.
+  text?: { placeholder: string; when: string[] };
   // 다른 항목에서 이 중 하나를 골랐을 때만 묻는다.
   showIf?: { field: string; anyOf: string[] };
   // 처음 글자 칸 하나만 필수다. 나머지 글자 칸은 「미정」이 흔한 것들이라
@@ -71,7 +72,7 @@ const SESSIONS: MarketingField = {
 const VENUE: MarketingField = {
   key: "venue", label: "개최 지역·장소", kind: "single",
   options: ["장소 확정", "장소 섭외 필요", "미정"],
-  text: { placeholder: "희망 지역 또는 장소 (예: 서울 강남)" },
+  text: { placeholder: "희망 지역 또는 장소 (예: 서울 강남)", when: ["장소 확정", "장소 섭외 필요"] },
 };
 
 export const MARKETING_TYPES: MarketingType[] = [
@@ -244,13 +245,13 @@ export const MARKETING_TYPES: MarketingType[] = [
       { key: "quantity", label: "예상 수량", kind: "text", placeholder: "예: 브로셔 1,000부, 포스터 50장 · 미정이면 비워두세요" },
       { key: "spec", label: "규격·사양", kind: "single",
         options: ["사양 확정", "업체 제안 요청", "미정"],
-        text: { placeholder: "규격·용지·페이지 수 (예: A4 3단 접지, 아트지 200g)" } },
+        text: { placeholder: "규격·용지·페이지 수 (예: A4 3단 접지, 아트지 200g)", when: ["사양 확정"] } },
       { key: "design", label: "디자인", kind: "single",
         options: ["디자인 파일 있음(인쇄만)", "기존 디자인 수정", "신규 디자인 필요", "상담 후 결정"] },
       { key: "date", label: "납품 희망 일정", kind: "text", placeholder: "날짜 또는 예정 월 · 미정이면 비워두세요" },
       { key: "delivery", label: "납품 방식", kind: "single",
         options: ["한 곳 일괄 납품", "여러 곳 분산 배송", "미정"],
-        text: { placeholder: "납품 지역 (예: 서울)" } },
+        text: { placeholder: "납품 지역 (예: 서울)", when: ["한 곳 일괄 납품", "여러 곳 분산 배송"] } },
       { key: SCOPE, label: "의뢰 범위", kind: "multi",
         options: ["기획·문안 작성", "디자인", "인쇄·후가공", "의약품 광고 심의 대응", "납품·배송", "상담 후 결정"] },
       { key: "deliverables", label: "희망 산출물", kind: "multi",
@@ -294,6 +295,12 @@ function picked(v: MarketingAnswer | undefined): string[] {
   return Array.isArray(v) ? v : v ? [v] : [];
 }
 
+/** 선택에 딸린 입력칸이 지금 열려 있는지. 닫힌 칸에 남은 글자는 의뢰서에 싣지 않는다. */
+export function isTextVisible(field: MarketingField, answers: Record<string, MarketingAnswer>): boolean {
+  if (!field.text) return false;
+  return picked(answers[field.key]).some((p) => field.text!.when.includes(p));
+}
+
 /** 빠진 칸이 있으면 사용자에게 보여줄 문구를, 없으면 null. */
 export function validateMarketing(types: string[], answers: MarketingAnswers): string | null {
   if (types.length === 0) return "마케팅 유형을 하나 이상 선택해주세요.";
@@ -327,7 +334,7 @@ function describe(f: MarketingField, a: Record<string, MarketingAnswer>): string
     if (f.extra.numeric) return `${s}(${extra}${s.includes("부스") ? "부스" : "회"})`;
     return `${s}(${extra})`;
   });
-  const text = String(a[`${f.key}__text`] ?? "").trim();
+  const text = isTextVisible(f, a) ? String(a[`${f.key}__text`] ?? "").trim() : "";
   if (text) parts.unshift(text);
   return parts.join(", ");
 }

@@ -15,7 +15,7 @@ import { toast } from "@/components/ui/Toast";
 import { userMessage } from "@/lib/errorMessage";
 import { confirmDialog } from "@/components/ui/Confirm";
 import MarketingFields from "@/components/request/MarketingFields";
-import { ChoiceCards, ChoiceChips } from "@/components/request/Choice";
+import { ChoiceCards, ChoiceChips, MultiBadge } from "@/components/request/Choice";
 import {
   MARKETING_TYPES,
   marketingDescriptionLines,
@@ -1296,7 +1296,7 @@ function NewRequestForm() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-foreground">GMP 인증 요구사항</label>
+                      <label className="block text-sm font-medium text-foreground">GMP 인증 요구사항<MultiBadge /></label>
                       <ChoiceChips multi options={gmpOptions} isSelected={(g) => gmpRequirements.includes(g)}
                         onPick={(g) => setGmpRequirements((prev) => prev.includes(g) ? prev.filter((x) => x !== g) : [...prev, g])} />
                     </div>
@@ -1328,7 +1328,7 @@ function NewRequestForm() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-foreground">기관 유형</label>
+                      <label className="block text-sm font-medium text-foreground">기관 유형<MultiBadge /></label>
                       <ChoiceChips multi options={siteTypeOptions} isSelected={(v) => siteTypes.includes(v)}
                         onPick={(v) => setSiteTypes((prev) => prev.includes(v) ? prev.filter((x) => x !== v) : [...prev, v])} />
                     </div>
@@ -1371,7 +1371,7 @@ function NewRequestForm() {
 
                     {insKind && (
                       <div>
-                        <label className="block text-sm font-medium text-foreground">선호 보험사 <span className="text-xs font-normal text-foreground/60">(최대 2개)</span></label>
+                        <label className="block text-sm font-medium text-foreground">선호 보험사<MultiBadge text="최대 2개" /></label>
                         <ChoiceChips multi options={insurerOptions} isSelected={(ins) => preferredInsurers.includes(ins)}
                           isDisabled={() => preferredInsurers.length >= 2}
                           onPick={(ins) => setPreferredInsurers((prev) => prev.includes(ins) ? prev.filter((i) => i !== ins) : [...prev, ins])} />
@@ -1560,7 +1560,7 @@ function NewRequestForm() {
                           </div>
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-foreground">인쇄 품목 <span className="text-xs font-normal text-foreground/60">(복수 선택 가능)</span></label>
+                          <label className="block text-sm font-medium text-foreground">인쇄 품목<MultiBadge /></label>
                           <ChoiceChips multi options={printItemOptions} isSelected={(item) => printItems.includes(item)}
                             onPick={(item) => setPrintItems((prev) => prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item])} />
                         </div>
@@ -1615,7 +1615,7 @@ function NewRequestForm() {
                         className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-foreground">필요 서류</label>
+                      <label className="block text-sm font-medium text-foreground">필요 서류<MultiBadge /></label>
                       <ChoiceChips multi options={["COA(시험성적서)", "MSDS", "DMF", "GMP 증명서", "원산지 증명", "샘플"]}
                         isSelected={(d) => matDocs.includes(d)}
                         onPick={(d) => setMatDocs(matDocs.includes(d) ? matDocs.filter((x) => x !== d) : [...matDocs, d])} />
@@ -1704,7 +1704,7 @@ function NewRequestForm() {
                   return (
                     <div>
                       <div className="flex items-baseline justify-between gap-3">
-                        <label className="block text-sm font-medium text-foreground">위탁업무 *</label>
+                        <label className="block text-sm font-medium text-foreground">위탁업무 *<MultiBadge /></label>
                         <button type="button"
                           onClick={() => setTasks(allSelected ? tasks.filter((t) => !opts.includes(t)) : [...new Set([...tasks, ...opts])])}
                           className="text-xs font-medium text-primary hover:underline">
@@ -1759,7 +1759,7 @@ function NewRequestForm() {
                         return (
                           <div key={taskKey} className="rounded-xl border border-border p-4">
                             <div className="flex items-center justify-between">
-                              <h4 className="text-sm font-semibold text-foreground">{taskKey}</h4>
+                              <h4 className="text-sm font-semibold text-foreground">{taskKey}<MultiBadge /></h4>
                               <button type="button" onClick={() => toggleAllDetails(taskKey)}
                                 className="shrink-0 text-xs font-medium text-primary hover:underline">
                                 {allSelected ? "전체 해제" : "전체 선택"}
