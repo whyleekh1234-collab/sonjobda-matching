@@ -8,6 +8,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { createRequest, updateRequest, getRequest, getCompanyPartnerCategories, saveRequestPrivate, getRequestPrivate } from "@/lib/data/requests";
 import RequestDescription, { mark } from "@/components/request/RequestDescription";
 import { findIdentityRisks } from "@/lib/identityCheck";
+import {
+  uploadRequestAttachment, removeRequestAttachment, validateRequestAttachment, REQUEST_ATTACHMENT_ACCEPT,
+} from "@/lib/data/requestAttachment";
 import { toast } from "@/components/ui/Toast";
 import { userMessage } from "@/lib/errorMessage";
 import { confirmDialog } from "@/components/ui/Confirm";
@@ -574,7 +577,16 @@ function NewRequestForm() {
   const [budget, setBudget] = useState("");
   const [priority, setPriority] = useState("normal");
   const [startDate, setStartDate] = useState("");
-  const [attachment, setAttachment] = useState<{ name: string; data: string } | null>(null);
+  // 첨부파일(55단계). 새로 고른 파일이면 file이 있고, 수정 화면에서 불러온
+  // 기존 파일이면 이름만 있다. 매칭 확정 전에는 아무도 열 수 없다.
+  const [attachment, setAttachment] = useState<{ name: string; file?: File } | null>(null);
+  const [hadAttachment, setHadAttachment] = useState(false);
+  const pickAttachment = (file: File | undefined) => {
+    if (!file) return;
+    const err = validateRequestAttachment(file);
+    if (err) { toast(err); return; }
+    setAttachment({ name: file.name, file });
+  };
   // 파트너사 화면 미리보기와 제출 전 확인(비공개 매칭).
   const [showPreview, setShowPreview] = useState(false);
   const [identityChecked, setIdentityChecked] = useState(false);
@@ -739,7 +751,9 @@ function NewRequestForm() {
         // 있어 합친다(54단계).
         const formData = req.formData;
         getRequestPrivate(editId).then((p) => {
-          if (alive) applyFormData({ ...formData, ...(p?.data ?? {}), step: 2 });
+          if (!alive) return;
+          applyFormData({ ...formData, ...(p?.data ?? {}), step: 2 });
+          if (p?.attachmentName) { setAttachment({ name: p.attachmentName }); setHadAttachment(true); }
         });
         applyFormData(formData);
       } else {
@@ -760,10 +774,8 @@ function NewRequestForm() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 10 * 1024 * 1024) { toast("파일 크기는 10MB 이하만 가능합니다."); return; }
-    const reader = new FileReader();
-    reader.onload = () => setAttachment({ name: file.name, data: reader.result as string });
-    reader.readAsDataURL(file);
+    pickAttachment(file);
+    e.target.value = "";
   };
 
   const toggleTask = (task: string) => {
@@ -1000,6 +1012,13 @@ function NewRequestForm() {
       if (savedId) {
         try { await saveRequestPrivate(savedId, privateData, privateLines); }
         catch { toast("일부 정보(매칭 후 공개 항목)를 저장하지 못했습니다. 의뢰 수정에서 다시 입력해주세요."); }
+        // 첨부: 새 파일이면 올리고, 수정 중에 지웠으면 뗀다.
+        try {
+          if (attachment?.file) await uploadRequestAttachment(user.companyId, savedId, attachment.file);
+          else if (!attachment && hadAttachment) await removeRequestAttachment(user.companyId, savedId);
+        } catch (e) {
+          toast(e instanceof Error ? `${e.message} 의뢰 수정에서 다시 첨부해주세요.` : "첨부파일을 저장하지 못했습니다. 의뢰 수정에서 다시 첨부해주세요.");
+        }
       }
       clearDraft();
       toast(editRequestId ? "견적 요청이 수정되었습니다." : "견적요청이 제출되었습니다.");
@@ -1792,7 +1811,8 @@ function NewRequestForm() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-foreground">관련 파일 첨부{serviceType === "insurance" && insKind === "clinical" ? " *" : ""}</label>
+                  <label className="block text-sm font-medium text-foreground">관련 파일 첨부{serviceType === "insurance" && insKind === "clinical" ? " *" : ""} <span className="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">매칭 확정 후 공개</span></label>
+                  <p className="mt-0.5 text-xs text-foreground/60">첨부파일은 최종 매칭된 파트너사에게만 열립니다. 그 전에는 어떤 파트너사도 열 수 없습니다.</p>
                   {serviceType === "insurance" && (
                     <p className="mt-0.5 text-xs text-red-500">임상시험계획서 및 동의서 반드시 첨부 필요</p>
                   )}
@@ -1815,16 +1835,13 @@ function NewRequestForm() {
                           e.currentTarget.classList.remove("border-primary", "text-primary", "bg-primary/5");
                           const file = e.dataTransfer.files?.[0];
                           if (!file) return;
-                          if (file.size > 10 * 1024 * 1024) { toast("파일 크기는 10MB 이하만 가능합니다."); return; }
-                          const reader = new FileReader();
-                          reader.onload = () => setAttachment({ name: file.name, data: reader.result as string });
-                          reader.readAsDataURL(file);
+                          pickAttachment(file);
                         }}
                       >
                         <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
                         <span className="text-sm">파일을 드래그하거나 클릭하여 업로드</span>
-                        <span className="text-xs">PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, JPG, PNG (최대 10MB)</span>
-                        <input type="file" className="hidden" onChange={handleFileChange} accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.hwp" />
+                        <span className="text-xs">PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, HWP, JPG, PNG (최대 10MB)</span>
+                        <input type="file" className="hidden" onChange={handleFileChange} accept={REQUEST_ATTACHMENT_ACCEPT} />
                       </label>
                     )}
                   </div>
@@ -2116,12 +2133,13 @@ function NewRequestForm() {
                   </div>
                 </div>
                 <RequestDescription description={publicLines.join("\n")} risks={risks} />
-                {privateLines.length > 0 && (
+                {(privateLines.length > 0 || attachment) && (
                   <div className="rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 p-4">
                     <p className="text-sm font-semibold text-emerald-800">매칭 확정 후에만 공개되는 정보</p>
                     <p className="mt-0.5 text-xs text-emerald-800/70">아래 내용은 지금 파트너사에게 보이지 않고, 최종 매칭된 한 곳에만 공개됩니다.</p>
                     <ul className="mt-2 space-y-1 text-sm text-foreground/70">
                       {privateLines.map((l) => <li key={l}>{l}</li>)}
+                      {attachment && <li>첨부파일: {attachment.name}</li>}
                     </ul>
                   </div>
                 )}

@@ -20,7 +20,7 @@ import { reportServerFailure } from "@/lib/failureLog";
 
 // 회사에 달리는 서류 세 가지. 등록증만이 아니라 로고와 회사소개서도
 // 같이 파기한다 — 개인정보처리방침이 묶어서 적어 둔 것들이다.
-const BUCKETS = ["business-licenses", "company-logos", "company-profiles"];
+const BUCKETS = ["business-licenses", "company-logos", "company-profiles", "request-attachments"];
 
 export async function POST() {
   const supabase = await createClient();

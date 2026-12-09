@@ -482,7 +482,7 @@ export async function getCompanyPartnerCategories(companyId: string): Promise<st
 // 적는 순간 의뢰사가 드러나는 칸(임상코드번호, 배송 장소 등)은 requests에
 // 넣지 않고 따로 둔다. 매칭 전 파트너사는 읽을 수 없다.
 
-export interface RequestPrivate { data: Record<string, unknown> | null; lines: string[] }
+export interface RequestPrivate { data: Record<string, unknown> | null; lines: string[]; attachmentName: string | null }
 
 export async function saveRequestPrivate(requestId: string, data: Record<string, unknown>, lines: string[]): Promise<void> {
   const { error } = await createClient().rpc("save_request_private", {
@@ -495,6 +495,6 @@ export async function saveRequestPrivate(requestId: string, data: Record<string,
 export async function getRequestPrivate(requestId: string): Promise<RequestPrivate | null> {
   const { data, error } = await createClient().rpc("get_request_private", { p_request_id: requestId });
   if (error) return null;
-  const row = ((data ?? []) as { data: Record<string, unknown> | null; lines: string[] | null }[])[0];
-  return row ? { data: row.data, lines: row.lines ?? [] } : null;
+  const row = ((data ?? []) as { data: Record<string, unknown> | null; lines: string[] | null; attachment_name?: string | null }[])[0];
+  return row ? { data: row.data, lines: row.lines ?? [], attachmentName: row.attachment_name ?? null } : null;
 }

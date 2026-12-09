@@ -21,6 +21,7 @@ import {
 import MatchContactPanel from "@/components/dashboard/MatchContact";
 import RequestDescription from "@/components/request/RequestDescription";
 import { getRequestPrivate } from "@/lib/data/requests";
+import { openRequestAttachment } from "@/lib/data/requestAttachment";
 import { quoteStatusLabels, defaultTimeline } from "@/types/matching";
 import type { MatchRequest, Quote, QuoteStatus, TimelineItem } from "@/types/matching";
 import type { Notice, Notification } from "@/types/auth";
@@ -55,11 +56,16 @@ export default function PartnerDashboard() {
   const [selectedRequest, setSelectedRequest] = useState<MatchRequest | null>(null);
   // 매칭 확정 후에만 열리는 의뢰서 칸(54단계). 매칭 전이면 DB가 빈 결과를 준다.
   const [privateLines, setPrivateLines] = useState<string[]>([]);
+  const [privateAttachment, setPrivateAttachment] = useState<string | null>(null);
   useEffect(() => {
-    setPrivateLines([]);
+    setPrivateLines([]); setPrivateAttachment(null);
     if (!selectedRequest) return;
     let alive = true;
-    getRequestPrivate(selectedRequest.id).then((p) => { if (alive) setPrivateLines(p?.lines ?? []); });
+    getRequestPrivate(selectedRequest.id).then((p) => {
+      if (!alive) return;
+      setPrivateLines(p?.lines ?? []);
+      setPrivateAttachment(p?.attachmentName ?? null);
+    });
     return () => { alive = false; };
   }, [selectedRequest]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -1003,6 +1009,17 @@ export default function PartnerDashboard() {
               <RequestDescription description={selectedRequest.description} />
               {privateLines.length > 0 && (
                 <RequestDescription title="매칭 확정 후 공개된 정보" description={privateLines.join("\n")} />
+              )}
+              {/* 의뢰서 첨부파일(55단계). 최종 매칭된 경우에만 DB가 이름을 준다. */}
+              {privateAttachment && (
+                <button type="button"
+                  onClick={async () => {
+                    try { window.open(await openRequestAttachment(selectedRequest.id), "_blank", "noopener"); }
+                    catch (err) { toast(err instanceof Error ? err.message : "열 수 없습니다."); }
+                  }}
+                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-medium text-primary hover:bg-primary/5">
+                  의뢰서 첨부파일 열기 · {privateAttachment}
+                </button>
               )}
             </div>
 
