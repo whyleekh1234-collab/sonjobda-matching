@@ -20,7 +20,8 @@ export type MarketingAnswers = Record<string, Record<string, MarketingAnswer>>;
 export type MarketingField = {
   key: string;
   label: string;
-  kind: "text" | "single" | "multi";
+  // date는 달력으로 고른다. 비워 둘 수 있다(미정).
+  kind: "text" | "date" | "single" | "multi";
   options?: string[];
   placeholder?: string;
   // 이 선택지를 고르면 옆에 칸을 하나 더 연다("여러 회" → 횟수, "기타" → 내용).
@@ -88,7 +89,7 @@ export const MARKETING_TYPES: MarketingType[] = [
       HEADCOUNT,
       { key: "format", label: "진행 방식", kind: "single", options: ["실시간 웨비나", "사전 녹화 송출", "실시간·녹화 혼합", "상담 후 결정"] },
       SESSIONS,
-      { key: "date", label: "진행 희망 일정", kind: "text", placeholder: "날짜 또는 예정 월 (예: 2027년 3월 중) · 미정이면 비워두세요" },
+      { key: "date", label: "진행 희망 일정", kind: "date" },
       { key: SCOPE, label: "의뢰 범위", kind: "multi",
         options: ["전체 기획·운영", "촬영·송출", "스튜디오 섭외", "디자인 제작", "참석자 모집·홍보", "등록·참석자 관리", "상담 후 결정"] },
       { key: "deliverables", label: "희망 산출물", kind: "multi",
@@ -107,7 +108,7 @@ export const MARKETING_TYPES: MarketingType[] = [
       HEADCOUNT,
       { key: "format", label: "진행 방식", kind: "single", options: ["오프라인", "온·오프라인 병행", "상담 후 결정"] },
       SESSIONS,
-      { key: "date", label: "행사 희망 일정", kind: "text", placeholder: "날짜 또는 예정 월 (예: 2027년 5월 중) · 미정이면 비워두세요" },
+      { key: "date", label: "행사 희망 일정", kind: "date" },
       VENUE,
       { key: SCOPE, label: "의뢰 범위", kind: "multi",
         options: ["전체 기획·운영", "행사장 섭외", "현장 운영", "무대·음향·영상", "디자인·제작물", "참석자 모집·초청", "등록·참석자 관리", "온라인 송출", "상담 후 결정"] },
@@ -132,7 +133,7 @@ export const MARKETING_TYPES: MarketingType[] = [
       { key: "headcount", label: "예상 참석 인원", kind: "single",
         options: ["10명 미만", "10~20명 미만", "20~30명 미만", "30명 이상", "미정"] },
       SESSIONS,
-      { key: "date", label: "미팅 희망 일정", kind: "text", placeholder: "날짜 또는 예정 월 · 미정이면 비워두세요" },
+      { key: "date", label: "미팅 희망 일정", kind: "date" },
       VENUE,
       { key: SCOPE, label: "의뢰 범위", kind: "multi",
         options: ["전체 기획·운영", "장소·식음료 준비", "참석자 초청·일정 조율", "현장 운영", "발표자료·제작물 준비", "회의록·결과 보고서 작성", "상담 후 결정"] },
@@ -149,7 +150,7 @@ export const MARKETING_TYPES: MarketingType[] = [
     fields: [
       { key: "topic", label: "홍보 제품·서비스 분야", kind: "text", required: true, placeholder: "예: 비만 치료제" },
       { key: "conference", label: "학회명", kind: "text", placeholder: "예: 대한내과학회 추계학술대회 · 미정이면 비워두세요" },
-      { key: "date", label: "참가 일정", kind: "text", placeholder: "날짜 또는 예정 월 · 미정이면 비워두세요" },
+      { key: "date", label: "참가 일정", kind: "date" },
       { key: "place", label: "개최 장소", kind: "text", placeholder: "행사장명 또는 지역 · 미정이면 비워두세요" },
       { key: "secured", label: "부스 확보 여부", kind: "single", options: ["확보 완료", "신청 중", "신청·확보 지원 필요", "미정"] },
       { key: "size", label: "부스 규모", kind: "single",
@@ -248,7 +249,7 @@ export const MARKETING_TYPES: MarketingType[] = [
         text: { placeholder: "규격·용지·페이지 수 (예: A4 3단 접지, 아트지 200g)", when: ["사양 확정"] } },
       { key: "design", label: "디자인", kind: "single",
         options: ["디자인 파일 있음(인쇄만)", "기존 디자인 수정", "신규 디자인 필요", "상담 후 결정"] },
-      { key: "date", label: "납품 희망 일정", kind: "text", placeholder: "날짜 또는 예정 월 · 미정이면 비워두세요" },
+      { key: "date", label: "납품 희망 일정", kind: "date" },
       { key: "delivery", label: "납품 방식", kind: "single",
         options: ["한 곳 일괄 납품", "여러 곳 분산 배송", "미정"],
         text: { placeholder: "납품 지역 (예: 서울)", when: ["한 곳 일괄 납품", "여러 곳 분산 배송"] } },
@@ -295,6 +296,15 @@ function picked(v: MarketingAnswer | undefined): string[] {
   return Array.isArray(v) ? v : v ? [v] : [];
 }
 
+// 2027-03-15 → 2027년 3월 15일(월). 달력 이전에 글로 적은 값(「2027년 3월 중」)은 그대로 둔다.
+export function formatDate(v: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  const d = new Date(v + "T00:00:00");
+  if (Number.isNaN(d.getTime())) return v;
+  const w = "일월화수목금토"[d.getDay()];
+  return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일(${w})`;
+}
+
 /** 선택에 딸린 입력칸이 지금 열려 있는지. 닫힌 칸에 남은 글자는 의뢰서에 싣지 않는다. */
 export function isTextVisible(field: MarketingField, answers: Record<string, MarketingAnswer>): boolean {
   if (!field.text) return false;
@@ -311,7 +321,7 @@ export function validateMarketing(types: string[], answers: MarketingAnswers): s
     for (const f of t.fields) {
       if (!isFieldVisible(f, a)) continue;
       const v = a[f.key];
-      if (f.kind === "text") {
+      if (f.kind === "text" || f.kind === "date") {
         if (f.required && !String(v ?? "").trim()) return `[${t.short}] ${f.label}${eul(f.label)} 입력해주세요.`;
         continue;
       }
@@ -369,7 +379,10 @@ export function marketingSummary(types: string[], answers: MarketingAnswers) {
         .filter((f) => f.key !== SCOPE && isFieldVisible(f, a))
         .map((f) => ({
           label: f.label,
-          value: f.kind === "text" ? String(a[f.key] ?? "").trim() : describe(f, a),
+          value:
+            f.kind === "date" ? formatDate(String(a[f.key] ?? "").trim())
+            : f.kind === "text" ? String(a[f.key] ?? "").trim()
+            : describe(f, a),
         }))
         .filter((r) => r.value);
       return { key, label: t.label, rows };

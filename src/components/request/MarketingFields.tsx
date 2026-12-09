@@ -6,6 +6,7 @@ import {
   MARKETING_TYPES,
   isFieldVisible,
   isTextVisible,
+  formatDate,
   type MarketingAnswer,
   type MarketingAnswers,
   type MarketingField,
@@ -89,7 +90,7 @@ export default function MarketingFields({ types, answers, onTypesChange, onAnswe
                 const sel = Array.isArray(a[f.key]) ? (a[f.key] as string[]) : a[f.key] ? [a[f.key] as string] : [];
                 const showExtra = f.extra && sel.some((s) => f.extra!.when.includes(s));
                 const showText = isTextVisible(f, a);
-                const required = f.kind !== "text" || f.required;
+                const required = (f.kind !== "text" && f.kind !== "date") || f.required;
                 return (
                   <div key={f.key}>
                     <label className="block text-sm font-medium text-foreground">
@@ -107,6 +108,33 @@ export default function MarketingFields({ types, answers, onTypesChange, onAnswe
                         className={`mt-1 ${inputClass}`}
                       />
                     )}
+                    {f.kind === "date" && (() => {
+                      const v = String(a[f.key] ?? "");
+                      const isDate = /^\d{4}-\d{2}-\d{2}$/.test(v);
+                      return (
+                        <>
+                          <div className="mt-1 flex items-center gap-2">
+                            <input
+                              type="date"
+                              value={isDate ? v : ""}
+                              min={new Date().toISOString().split("T")[0]}
+                              onChange={(e) => setAnswer(t.key, f.key, e.target.value)}
+                              onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
+                              className={`cursor-pointer sm:max-w-xs ${inputClass}`}
+                            />
+                            {v && (
+                              <button type="button" onClick={() => setAnswer(t.key, f.key, "")}
+                                className="shrink-0 text-xs font-medium text-foreground/50 hover:text-primary">
+                                지우기
+                              </button>
+                            )}
+                          </div>
+                          <p className="mt-1 text-xs text-foreground/50">
+                            {isDate ? `선택한 날짜: ${formatDate(v)}` : v ? `이전 입력: ${v} · 달력에서 다시 골라주세요` : "정해지지 않았으면 비워두세요."}
+                          </p>
+                        </>
+                      );
+                    })()}
                     {/* 주제 칸은 매칭 전 파트너사에게 그대로 보인다. 프로젝트명 칸과 같은 안내. */}
                     {f.kind === "text" && f.required && (
                       <p className="mt-1 text-xs text-amber-600">매칭 전 파트너사에게 공개됩니다. 회사명·제품 브랜드명은 적지 마세요.</p>
