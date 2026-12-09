@@ -1,5 +1,6 @@
 "use client";
 
+import RequestDescription from "@/components/request/RequestDescription";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
@@ -821,30 +822,7 @@ function RequestCard({ request, onWithdraw, onExtendDeadline, defaultOpen }: { r
             </div>
 
             {/* 상세 내용 */}
-            <div className="rounded-xl border border-border bg-muted/30 p-5">
-              <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-                {request.description.split("\n").map((line, i) => {
-                  if (!line.trim()) return null;
-                  const isSubItem = line.startsWith("  -");
-                  if (isSubItem) {
-                    return <p key={i} className="col-span-2 pl-4 text-xs text-foreground/50">{line.trim()}</p>;
-                  }
-                  const parts = line.split(": ");
-                  if (parts.length >= 2) {
-                    const label = parts[0];
-                    const value = parts.slice(1).join(": ");
-                    const isLong = value.length > 30 || label === "위탁업무" || label === "추가 요구사항" || label === "임상시험 목적";
-                    return (
-                      <div key={i} className={isLong ? "col-span-2" : ""}>
-                        <p className="text-xs text-foreground/60">{label}</p>
-                        <p className="mt-0.5 text-sm font-medium text-foreground">{value}</p>
-                      </div>
-                    );
-                  }
-                  return <p key={i} className="col-span-2 text-sm text-foreground/70">{line}</p>;
-                })}
-              </div>
-            </div>
+            <RequestDescription description={request.description} title={null} />
           </div>
 
           {(request.quotes || []).filter((q) => q.status === "quoted").length > 0 && (

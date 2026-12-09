@@ -1,5 +1,6 @@
 "use client";
 
+import RequestDescription from "@/components/request/RequestDescription";
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
@@ -1377,22 +1378,8 @@ export default function AdminDashboard() {
                                     {/* 의뢰 상세 */}
                                     <div>
                                       <h5 className="text-base font-semibold text-foreground">의뢰 내용</h5>
-                                      <div className="mt-4 rounded-xl border border-border bg-muted/20 p-5">
-                                        <div className="grid grid-cols-2 gap-x-8 gap-y-4">
-                                          {req.description.split("\n").map((line, i) => {
-                                            if (!line.trim()) return null;
-                                            const isSubItem = line.startsWith("  -");
-                                            if (isSubItem) return <p key={i} className="col-span-2 pl-4 text-sm text-foreground/50">{line.trim()}</p>;
-                                            const parts = line.split(": ");
-                                            if (parts.length >= 2) {
-                                              const label = parts[0];
-                                              const value = parts.slice(1).join(": ");
-                                              const isLong = value.length > 30 || label === "위탁업무" || label === "추가 요구사항" || label === "임상시험 목적";
-                                              return <div key={i} className={isLong ? "col-span-2" : ""}><p className="text-xs text-foreground/60">{label}</p><p className="mt-1 text-sm font-medium text-foreground">{value}</p></div>;
-                                            }
-                                            return <p key={i} className="col-span-2 text-sm text-foreground/70">{line}</p>;
-                                          })}
-                                        </div>
+                                      <div className="mt-4">
+                                        <RequestDescription description={req.description} title={null} />
                                       </div>
                                     </div>
 
