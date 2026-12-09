@@ -246,7 +246,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error("이미 가입된 이메일입니다.");
       }
       // 이메일 인증 기록이 없으면 DB 트리거가 계정 생성을 거절한다(56단계).
-      if (/Database error saving new user/i.test(signUpError.message)) {
+      // Supabase는 트리거 문구를 그대로 주기도, 뭉뚱그려 주기도 한다.
+      if (/이메일 인증을 먼저|Database error saving new user/i.test(signUpError.message)) {
         throw new Error("Database error saving new user");
       }
       throw new Error("회원가입에 실패했습니다. 입력값을 확인하고 다시 시도해주세요.");
