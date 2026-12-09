@@ -159,13 +159,19 @@ export default function ClientDashboard() {
   const completedRequests = requests.filter((r) => r.status === "matched" || r.status === "completed");
 
   // 예산 범위 → 중간값 변환
+  // 예산 구간이 바뀌어도(2026-12-09 세분화) 예전 값까지 읽도록 글자를 풀어 계산한다.
+  //   「A ~ B」 → 가운데, 「A 미만」 → A의 절반, 「A 이상」 → A의 1.5배
   const budgetToNumber = (budget: string): number => {
-    if (budget === "1천만원 미만") return 5000000;
-    if (budget === "1천만원 ~ 5천만원") return 30000000;
-    if (budget === "5천만원 ~ 1억원") return 75000000;
-    if (budget === "1억원 ~ 5억원") return 300000000;
-    if (budget === "5억원 ~ 10억원") return 750000000;
-    if (budget === "10억원 이상") return 1500000000;
+    const won = (t: string): number => {
+      const m = /([\d.]+)\s*(천만|백만|만|억)원/.exec(t);
+      if (!m) return 0;
+      const unit = { 만: 1e4, 백만: 1e6, 천만: 1e7, 억: 1e8 }[m[2] as "만" | "백만" | "천만" | "억"];
+      return Number(m[1]) * unit;
+    };
+    const [lo, hi] = budget.split("~").map((s) => won(s));
+    if (hi) return (lo + hi) / 2;
+    if (budget.includes("미만")) return lo / 2;
+    if (budget.includes("이상")) return lo * 1.5;
     return 0;
   };
 
