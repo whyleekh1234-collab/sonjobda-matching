@@ -109,7 +109,7 @@ export default function MarketingFields({ types, answers, onTypesChange, onAnswe
                     )}
                     {/* 주제 칸은 매칭 전 파트너사에게 그대로 보인다. 프로젝트명 칸과 같은 안내. */}
                     {f.kind === "text" && f.required && (
-                      <p className="mt-1 text-xs text-amber-600">매칭 전 파트너사에게 그대로 보이는 내용입니다. 회사명·제품 브랜드명은 넣지 마세요.</p>
+                      <p className="mt-1 text-xs text-amber-600">매칭 전 파트너사에게 공개됩니다. 회사명·제품 브랜드명은 적지 마세요.</p>
                     )}
 
                     {f.options && (

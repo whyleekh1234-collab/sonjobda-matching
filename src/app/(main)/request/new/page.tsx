@@ -1266,6 +1266,7 @@ function NewRequestForm() {
                     <input type="text" value={trialPurpose} onChange={(e) => setTrialPurpose(e.target.value)}
                       placeholder=""
                       className="mt-1 w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
+                    <PublicHint />
                   </div>
                 )}
                 {/* 구분 - 서비스 유형별 분기 */}
@@ -1366,6 +1367,7 @@ function NewRequestForm() {
                         <textarea value={insTargetScale} onChange={(e) => setInsTargetScale(e.target.value)}
                           rows={4} placeholder="가입하려는 보험의 내용을 적어주세요. 사업 내용, 가입 대상, 보장받고 싶은 범위 등"
                           className="mt-1 w-full resize-none rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
+                        <PublicHint />
                       </div>
                     )}
 
@@ -1506,8 +1508,9 @@ function NewRequestForm() {
                     <div>
                       <label className="block text-sm font-medium text-foreground">제품 정보 *</label>
                       <textarea value={raProductInfo} onChange={(e) => setRaProductInfo(e.target.value)}
-                        rows={3} placeholder="제품명, 품목분류, 제품 특성 등을 입력해주세요"
+                        rows={3} placeholder="품목분류, 성분·제형, 제품 특성 등을 입력해주세요"
                         className="mt-1 w-full resize-none rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
+                      <PublicHint />
                     </div>
                   </>
                 ) : serviceType === "supply" ? (
@@ -1595,6 +1598,7 @@ function NewRequestForm() {
                       <p className="mt-1 text-xs text-foreground/60">
                         CAS 번호나 규격이 있으면 함께 적어주세요. 정확할수록 맞는 공급처를 찾기 쉽습니다.
                       </p>
+                      <PublicHint />
                     </div>
                     {/* 필요 등급은 고르지 않아도 된다. 버튼은 다시 눌러 끌 수 없으므로
                         잘못 눌렀을 때 비울 수 있게 「선택 안 함」을 둔다. */}
@@ -1851,7 +1855,7 @@ function NewRequestForm() {
                   <textarea value={additionalNotes} onChange={(e) => setAdditionalNotes(e.target.value)}
                     rows={3} placeholder="위에서 다루지 않은 특별한 요구사항이나 주의사항을 입력해주세요."
                     className="mt-1 w-full resize-none rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
-                  <p className="mt-1 text-xs text-amber-600">매칭 전 파트너사에게 공개됩니다. 회사명·제품 브랜드명·담당자 연락처는 적지 마세요.</p>
+                  <PublicHint contact />
                 </div>
               </div>
             </div>
@@ -2219,6 +2223,16 @@ function splitPrivateData(data: Record<string, unknown>) {
 }
 
 // 2단계 머리의 안내. 글을 쓰기 전에 한 번 알린다.
+// 직접 쓰는 칸 아래에 붙는 한 줄 안내. 위의 큰 안내(PublicNotice)는 한 번
+// 읽고 지나가므로, 글을 쓰는 자리에서 다시 알린다.
+function PublicHint({ contact = false }: { contact?: boolean }) {
+  return (
+    <p className="mt-1 text-xs text-amber-600">
+      매칭 전 파트너사에게 공개됩니다. 회사명·제품 브랜드명{contact ? "·담당자 연락처" : ""}는 적지 마세요.
+    </p>
+  );
+}
+
 function PublicNotice() {
   return (
     <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
