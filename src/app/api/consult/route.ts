@@ -1,4 +1,4 @@
-// 이용 상담 신청(2026-12). 가입 전 방문자가 남긴다.
+// 데모 신청(2026-12). 가입 전 방문자가 남긴다.
 //
 // 기존 문의 테이블(inquiries)에 type = 'consult'로 넣는다. 관리자 화면의
 // 문의 관리에서 그대로 보고 답한다. 따로 운영자 메일도 보낸다 — 상담은
@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
     email,
     phone: phone || null,
     type: "consult",
-    title: `[이용 상담] ${company}`,
+    title: `[데모 신청] ${company}`,
     message: lines.join("\n"),
   });
   if (error) {
@@ -96,13 +96,13 @@ export async function POST(request: NextRequest) {
   ];
   const html = `
   <div style="font-family:system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;max-width:520px;margin:0 auto;padding:24px">
-    <h2 style="margin:0 0 16px;font-size:18px;color:#0f172a">이용 상담 신청이 들어왔습니다</h2>
+    <h2 style="margin:0 0 16px;font-size:18px;color:#0f172a">데모 신청이 들어왔습니다</h2>
     <table style="width:100%;border-collapse:collapse;font-size:14px">
       ${rows.map(([k, v]) => `<tr><td style="padding:8px 0;color:#64748b;width:90px;vertical-align:top">${k}</td><td style="padding:8px 0;color:#0f172a;white-space:pre-line">${esc(v)}</td></tr>`).join("")}
     </table>
     <p style="margin:20px 0 0"><a href="https://www.sonjobdamd.com/admin" style="color:#2563eb">관리자 화면에서 보기</a></p>
   </div>`;
-  await Promise.all(to.map((addr) => sendEmail(addr, `[손잡다매칭] 이용 상담 신청 · ${company}`, html).catch(() => null)));
+  await Promise.all(to.map((addr) => sendEmail(addr, `[손잡다매칭] 데모 신청 · ${company}`, html).catch(() => null)));
 
   return NextResponse.json({ ok: true });
 }

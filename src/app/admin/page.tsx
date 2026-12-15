@@ -258,7 +258,7 @@ const typeLabels: Record<string, string> = {
   partnership: "제휴/파트너십 문의",
   complaint: "불만/개선 요청",
   report: "문제 회원 신고",
-  consult: "이용 상담 신청",
+  consult: "데모 신청",
   other: "기타",
   clinical: "임상시험 파트너 매칭",
   bio: "바이오 업무 매칭",

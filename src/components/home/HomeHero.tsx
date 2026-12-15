@@ -68,7 +68,7 @@ export default function HomeHero() {
                 href="/consult"
                 className="rounded-full px-3 py-3 text-sm font-semibold text-[#3b4256] underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               >
-                이용 상담 신청 →
+                데모 신청하기 →
               </Link>
             </div>
           </div>

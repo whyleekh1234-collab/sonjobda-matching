@@ -5,8 +5,8 @@ import Link from "next/link";
 import { ArrowRight, CornerDownRight, CheckCircle2 } from "lucide-react";
 import { HOME_CATEGORIES } from "@/components/home/shared";
 
-// 이용 상담 신청. 가입 전에 사람과 먼저 이야기해 보고 싶은 방문자를 위한
-// 자리다. 받은 신청은 관리자 화면 문의 관리에 「이용 상담 신청」으로 쌓이고
+// 데모 신청. 가입 전에 사람과 먼저 이야기해 보고 싶은 방문자를 위한
+// 자리다. 받은 신청은 관리자 화면 문의 관리에 「데모 신청」으로 쌓이고
 // 운영자에게 메일이 간다(api/consult).
 
 const ROLES = [
@@ -64,7 +64,7 @@ export default function ConsultPage() {
   return (
     <div className="min-h-screen bg-[#f4f6fa]">
       <div className="mx-auto max-w-7xl px-5 pb-24 pt-14 sm:px-6 sm:pt-20 lg:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6b7287]">이용 상담</p>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6b7287]">데모 신청</p>
         <h1 className="mt-4 max-w-3xl break-keep text-4xl font-extrabold leading-[1.08] tracking-[-0.04em] text-[#0b1020] sm:text-6xl">
           손잡다매칭이 우리 회사에
           <br className="hidden sm:block" /> 맞는지 먼저 물어보세요
@@ -76,7 +76,7 @@ export default function ConsultPage() {
             {done ? (
               <div className="flex min-h-[420px] flex-col items-center justify-center text-center">
                 <CheckCircle2 className="h-12 w-12 text-primary" />
-                <h2 className="mt-5 text-2xl font-bold tracking-tight text-[#0b1020]">상담 신청이 접수되었습니다</h2>
+                <h2 className="mt-5 text-2xl font-bold tracking-tight text-[#0b1020]">데모 신청이 접수되었습니다</h2>
                 <p className="mt-3 break-keep text-[15px] text-[#3b4256]">
                   담당자가 확인 후 남겨주신 연락처로 연락드리겠습니다.
                 </p>
@@ -86,7 +86,7 @@ export default function ConsultPage() {
               </div>
             ) : (
               <form onSubmit={submit} noValidate>
-                <h2 className="text-xl font-bold tracking-tight text-[#0b1020] sm:text-2xl">상담 신청</h2>
+                <h2 className="text-xl font-bold tracking-tight text-[#0b1020] sm:text-2xl">데모 신청</h2>
 
                 <div className="mt-6 space-y-5">
                   <div className="grid gap-5 sm:grid-cols-2">
@@ -180,9 +180,9 @@ export default function ConsultPage() {
                     {showTerms && (
                       <ul className="mt-3 space-y-1 pl-6 text-xs leading-relaxed text-[#3b4256]">
                         <li>· 수집 항목: 회사명, 담당자명, 이메일, (선택) 연락처, 문의 내용</li>
-                        <li>· 이용 목적: 이용 상담 회신</li>
-                        <li>· 보유 기간: 상담 목적을 달성하면 지체 없이 파기합니다. 관계 법령에 보존 의무가 있으면 그 기간 동안 보관합니다.</li>
-                        <li>· 동의를 거부할 수 있으며, 거부하면 상담 신청을 할 수 없습니다.</li>
+                        <li>· 이용 목적: 데모 신청 회신</li>
+                        <li>· 보유 기간: 이용 목적을 달성하면 지체 없이 파기합니다. 관계 법령에 보존 의무가 있으면 그 기간 동안 보관합니다.</li>
+                        <li>· 동의를 거부할 수 있으며, 거부하면 데모 신청을 할 수 없습니다.</li>
                       </ul>
                     )}
                   </div>
@@ -194,7 +194,7 @@ export default function ConsultPage() {
                     disabled={sending}
                     className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark disabled:opacity-60"
                   >
-                    {sending ? "접수 중..." : "상담 신청하기"}
+                    {sending ? "접수 중..." : "데모 신청하기"}
                     {!sending && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
                   </button>
                 </div>
@@ -207,9 +207,9 @@ export default function ConsultPage() {
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1e3a8a] via-primary to-[#06b6d4] p-6 sm:p-8">
               <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/20 blur-3xl" />
               <div className="relative rounded-2xl bg-white p-5 shadow-xl">
-                <p className="text-[11px] font-semibold text-[#6b7287]">상담 흐름</p>
+                <p className="text-[11px] font-semibold text-[#6b7287]">진행 순서</p>
                 <ol className="mt-3 space-y-2.5">
-                  {["상담 신청", "담당자 연락", "가입·의뢰 등록 안내"].map((s, i) => (
+                  {["데모 신청", "담당자 연락", "가입·의뢰 등록 안내"].map((s, i) => (
                     <li key={s} className="flex items-center gap-3">
                       <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">{i + 1}</span>
                       <span className="text-sm font-semibold text-[#0b1020]">{s}</span>
