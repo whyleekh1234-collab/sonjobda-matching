@@ -45,8 +45,8 @@ export default function HomeHero() {
               more
             </h1>
             <p className="mt-7 max-w-xl break-keep text-lg leading-relaxed text-[#3b4256]">
-              찾느라 쏟는 시간은 줄이고, 딱 맞는 파트너와 연결되세요. 제약 마케팅부터
-              임상시험·생산까지, 검증된 전문 파트너를 한 곳에서.
+              찾느라 쏟는 시간은 줄이고, 딱 맞는 파트너와 연결되세요. 마케팅부터
+              개발, 구매, 생산까지 검증된 전문 파트너를 한 곳에서.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link

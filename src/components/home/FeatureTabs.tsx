@@ -141,9 +141,10 @@ export default function FeatureTabs() {
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         {/* 큰 소개 문장: 앞은 진하게, 뒤는 흐리게 */}
         <p className="mx-auto max-w-5xl break-keep text-center text-2xl font-medium leading-snug tracking-tight text-[#0b1020] sm:text-[2.5rem] sm:leading-[1.2]">
-          견적 비교, 전문 파트너 연결, 예산 절감, 비공개 매칭.{" "}
-          <span className="text-[#0b1020]/35">
-            제약 마케팅부터 임상시험·생산까지, 필요한 전문 파트너를 한 곳에서 찾으세요.
+          견적 비교, 전문 파트너 연결, 예산 절감, 비공개 매칭.
+          <span className="mt-2 block text-[#0b1020]/35">
+            마케팅부터 개발, 구매, 생산까지
+            <br className="hidden sm:block" /> 필요한 전문 파트너를 한 곳에서 찾으세요.
           </span>
         </p>
 
