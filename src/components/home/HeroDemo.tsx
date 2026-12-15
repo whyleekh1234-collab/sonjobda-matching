@@ -7,7 +7,7 @@ import { Check, Lock, LockOpen } from "lucide-react";
 // 최종 매칭이 저절로 넘어가며 이 서비스가 어떻게 돌아가는지 몇 초 안에
 // 보여 준다. 실제 데이터가 아니라는 것을 화면에 적어 둔다.
 //
-// 움직임을 줄이는 설정이면 넘기지 않고, 단계 버튼으로만 바꾼다.
+// 저절로 계속 넘어간다. 단계나 점을 누르면 8초 멈췄다가 다시 돈다.
 
 export const DEMO_STEPS = ["의뢰 등록", "견적 도착", "1차 선정", "최종 매칭"] as const;
 
@@ -44,23 +44,26 @@ const SCENARIOS = [
 ];
 
 export default function HeroDemo() {
-  const [step, setStep] = useState(0);
-  const [scene, setScene] = useState(0);
-  const [auto, setAuto] = useState(true);
+  // tick 하나로 단계와 예시를 함께 센다. 단계 4개 × 예시 3개를 계속 돈다.
+  const [tick, setTick] = useState(0);
+  // 사용자가 단계나 점을 누르면 잠시 멈췄다가 다시 돈다.
+  const [paused, setPaused] = useState(false);
+  const step = tick % DEMO_STEPS.length;
+  const scene = Math.floor(tick / DEMO_STEPS.length) % SCENARIOS.length;
 
   useEffect(() => {
-    if (!auto) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // 한 바퀴 돌면 다음 예시로 넘어간다.
-    const t = setInterval(() => {
-      setStep((s) => {
-        if (s + 1 < DEMO_STEPS.length) return s + 1;
-        setScene((c) => (c + 1) % SCENARIOS.length);
-        return 0;
-      });
-    }, 2800);
-    return () => clearInterval(t);
-  }, [auto]);
+    const wait = paused ? 8000 : 2800;
+    const t = setTimeout(() => {
+      setPaused(false);
+      setTick((n) => n + 1);
+    }, wait);
+    return () => clearTimeout(t);
+  }, [tick, paused]);
+
+  const jump = (nextScene: number, nextStep: number) => {
+    setTick(nextScene * DEMO_STEPS.length + nextStep);
+    setPaused(true);
+  };
 
   const sc = SCENARIOS[scene];
   const QUOTES = sc.quotes;
@@ -76,10 +79,7 @@ export default function HeroDemo() {
           <button
             key={s}
             type="button"
-            onClick={() => {
-              setAuto(false);
-              setStep(i);
-            }}
+            onClick={() => jump(scene, i)}
             className={`rounded-xl px-1 py-2 text-[11px] font-semibold transition-colors sm:text-xs ${
               i === step ? "bg-white text-primary shadow-sm" : i < step ? "text-[#0b1020]/70" : "text-[#0b1020]/35"
             }`}
@@ -170,7 +170,7 @@ export default function HeroDemo() {
               key={x.title}
               type="button"
               aria-label={`예시 ${i + 1}`}
-              onClick={() => { setAuto(false); setScene(i); setStep(0); }}
+              onClick={() => jump(i, 0)}
               className={`h-1.5 rounded-full transition-all ${i === scene ? "w-5 bg-primary" : "w-1.5 bg-[#0b1020]/20"}`}
             />
           ))}

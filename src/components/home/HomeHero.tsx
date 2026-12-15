@@ -59,14 +59,14 @@ export default function HomeHero() {
               {!user && (
                 <Link
                   href="/signup"
-                  className="border-b border-[#0b1020]/30 pb-0.5 text-sm font-semibold text-[#0b1020] transition-colors hover:border-primary hover:text-primary"
+                  className="inline-flex items-center rounded-full border border-[#0b1020]/20 bg-white px-5 py-3 text-sm font-semibold text-[#0b1020] shadow-sm transition-colors hover:border-[#0b1020] hover:bg-[#0b1020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 >
                   파트너사로 견적 내기
                 </Link>
               )}
               <Link
                 href="/consult"
-                className="text-sm font-medium text-[#3b4256] transition-colors hover:text-primary"
+                className="rounded-full px-3 py-3 text-sm font-semibold text-[#3b4256] underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               >
                 이용 상담 신청 →
               </Link>

@@ -3,22 +3,11 @@
 import Link from "next/link";
 import { ArrowRight, Building2, Handshake } from "lucide-react";
 
-// 맨 아래 시작 구역. 크게 흐르는 글자 띠 아래에 어두운 판과 가입 카드 두 장.
+// 맨 아래 시작 구역. 어두운 판과 가입 카드 두 장.
 
 export default function StartBand() {
-  const words = Array.from({ length: 6 }, () => "지금 바로 시작하세요");
   return (
     <section className="bg-white">
-      <div className="home-marquee overflow-hidden bg-primary py-5 sm:py-7" aria-hidden>
-        <div className="home-marquee-track flex w-max">
-          {[...words, ...words].map((w, i) => (
-            <span key={i} className="mr-12 whitespace-nowrap text-4xl font-extrabold tracking-[-0.04em] text-white sm:mr-20 sm:text-6xl">
-              {w}
-            </span>
-          ))}
-        </div>
-      </div>
-
       <div className="bg-[#0b1437] px-5 py-20 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-5xl text-center">
           <p className="break-keep text-lg text-white/70">
