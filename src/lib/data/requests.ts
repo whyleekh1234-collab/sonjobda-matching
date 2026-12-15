@@ -321,7 +321,7 @@ export async function setQuoteStatusAsClient(quoteId: string, status: QuoteStatu
   if (error) throw new Error(error.message);
 }
 
-// 1차 선정/해제. 여러 곳 가능(최대 3곳)이고 연락처는 열리지 않는다.
+// 1차 선정/해제. 여러 곳 가능(최대 5곳)이고 연락처는 열리지 않는다.
 // 선정된 파트너는 견적을 다시 고칠 수 있다.
 /**
  * 결과 메일은 DB 작업이 끝난 뒤에 따로 부른다.

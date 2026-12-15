@@ -134,7 +134,7 @@ export default function ClientDashboard() {
     }
   };
 
-  // 1차 선정은 여러 곳(최대 3곳) 가능하고, 연락처는 열리지 않는다.
+  // 1차 선정은 여러 곳(최대 5곳) 가능하고, 연락처는 열리지 않는다.
   // 선정된 파트너사는 알림을 받고 견적을 다시 고칠 수 있다.
   const toggleShortlist = (quoteId: string, on: boolean) =>
     runAction(() => shortlistQuote(quoteId, on),
