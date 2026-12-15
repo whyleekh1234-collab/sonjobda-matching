@@ -378,7 +378,7 @@ export default function ServicesSection() {
                       open: false,
                     },
                     {
-                      stage: "1차 선정 (최대 3곳)",
+                      stage: "1차 선정 (최대 5곳)",
                       state: "여전히 비공개",
                       detail: "후보를 추리는 단계입니다. 선정돼도 연락처는 열리지 않습니다.",
                       open: false,
