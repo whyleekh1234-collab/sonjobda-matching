@@ -91,24 +91,21 @@ export default function LiveBlock() {
           </div>
         )}
 
-        {/* 흐르는 분야 띠 */}
-        <div className="flex items-center gap-6 overflow-hidden rounded-2xl bg-white py-5 pl-6 sm:rounded-3xl sm:py-7 sm:pl-10">
+        {/* 분야 띠. 흐르게 했더니 양 끝의 흐림 처리 때문에 가장자리 분야
+            이름이 읽히지 않았다(「CRO」의 C 등). 멈춰 두고 전부 또렷하게 보인다. */}
+        <div className="flex flex-col gap-4 rounded-2xl bg-white px-6 py-5 sm:rounded-3xl sm:px-10 sm:py-7 lg:flex-row lg:items-center lg:gap-10">
           <p className="shrink-0 text-base font-bold tracking-tight text-[#0b1020] sm:text-lg">전문 분야</p>
-          <div className="home-marquee relative flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
-            <div className="home-marquee-track flex w-max">
-              {[...HOME_CATEGORIES, ...HOME_CATEGORIES].map((c, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => go(c.label)}
-                  aria-hidden={i >= HOME_CATEGORIES.length}
-                  tabIndex={i >= HOME_CATEGORIES.length ? -1 : 0}
-                  className="mr-10 whitespace-nowrap text-lg font-semibold sm:mr-14 tracking-tight text-[#0b1020]/45 transition-colors hover:text-primary sm:text-xl"
-                >
-                  {c.label}
-                </button>
-              ))}
-            </div>
+          <div className="flex flex-1 flex-wrap gap-x-7 gap-y-2 lg:justify-between lg:gap-x-4">
+            {HOME_CATEGORIES.map((c) => (
+              <button
+                key={c.label}
+                type="button"
+                onClick={() => go(c.label)}
+                className="whitespace-nowrap text-base font-semibold tracking-tight text-[#0b1020]/60 transition-colors hover:text-primary sm:text-lg"
+              >
+                {c.label}
+              </button>
+            ))}
           </div>
         </div>
       </div>

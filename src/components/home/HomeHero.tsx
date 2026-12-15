@@ -12,7 +12,7 @@ import HeroDemo from "./HeroDemo";
 const FACTS = [
   { k: "8개", v: "헬스케어 전문 분야" },
   { k: "1건", v: "의뢰서 하나로 여러 견적" },
-  { k: "최대 3곳", v: "1차 선정 후 보완 견적" },
+  { k: "최대 5곳", v: "1차 선정 후 보완 견적" },
   { k: "비공개", v: "최종 매칭 전까지 회사·연락처" },
 ];
 
@@ -75,7 +75,7 @@ export default function HomeHero() {
           {FACTS.map((f) => (
             <div
               key={f.v}
-              className="rounded-2xl border border-white/80 bg-white/60 p-5 shadow-[0_8px_30px_rgba(37,99,235,0.08)] backdrop-blur-md sm:p-6"
+              className="rounded-2xl border border-white/80 bg-white/60 p-5 text-center shadow-[0_8px_30px_rgba(37,99,235,0.08)] backdrop-blur-md sm:p-6"
             >
               <p className="break-keep text-xs font-medium text-[#6b7287]">{f.v}</p>
               <p className="mt-5 text-3xl font-light tracking-tight text-primary sm:text-4xl">{f.k}</p>

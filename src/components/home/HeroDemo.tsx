@@ -71,7 +71,7 @@ export default function HeroDemo() {
         </div>
 
         {/* 견적 */}
-        <div className="mt-4 space-y-2">
+        <div className="relative mt-4 space-y-2">
           {QUOTES.map((q, i) => {
             const shown = i < quotesShown;
             return (
@@ -100,7 +100,7 @@ export default function HeroDemo() {
             );
           })}
           {quotesShown === 0 && (
-            <p className="py-6 text-center text-xs text-[#6b7287]">
+            <p className="absolute inset-0 flex items-center justify-center text-center text-xs text-[#6b7287]">
               해당 분야 파트너사에게 의뢰가 전달되었습니다
               <span className="ml-1 inline-flex gap-0.5 align-middle">
                 <span className="h-1 w-1 animate-bounce rounded-full bg-[#6b7287]" />

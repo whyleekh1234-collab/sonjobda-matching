@@ -116,7 +116,7 @@ const TABS: Tab[] = [
         {[
           { s: "의뢰 등록", st: "의뢰사 비공개", open: false },
           { s: "견적 제출", st: "연락처 비공개", open: false },
-          { s: "1차 선정 (최대 3곳)", st: "여전히 비공개", open: false },
+          { s: "1차 선정 (최대 5곳)", st: "여전히 비공개", open: false },
           { s: "최종 매칭 확정", st: "상호 공개", open: true },
         ].map((x, i) => (
           <div key={x.s} className={`flex items-center gap-3 rounded-xl border p-3 ${x.open ? "border-primary bg-primary/[0.04]" : "border-[#e6e9f0] bg-white"}`}>
