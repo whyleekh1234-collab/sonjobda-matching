@@ -5,80 +5,117 @@ import { ArrowUpRight } from "lucide-react";
 import { HOME_CATEGORIES, useCategoryNavigate } from "./shared";
 
 // 8개 분야 카드. 어두운 판 위에 분야마다 다른 원색 도형을 둔다.
-// 도형은 분야를 떠올리게만 할 뿐 설명하지 않는다 — 설명은 아래 글이 한다.
+// 그림은 분야가 하는 일을 그대로 그린다(클립보드, 공장, 병원, 승인 도장…).
+// 처음에는 추상 도형이었는데 분야와 연결되지 않는다는 의견이 있었다.
 
 const C = {
   cyan: "#22d3ee", blue: "#3b82f6", pink: "#f472b6", yellow: "#facc15",
   orange: "#fb923c", green: "#34d399", violet: "#a78bfa", rose: "#f43f5e", white: "#f8fafc",
 };
 
+const LINE = "#cbd5e1";
+
 const ART: Record<string, ReactNode> = {
-  // 임상: 피험자들이 줄지어 선 격자
+  // 임상시험 수탁: 체크리스트 클립보드와 캡슐
   CRO: (
     <>
-      {[0, 1, 2].map((c) => [0, 1].map((r) => (
-        <circle key={`${c}${r}`} cx={34 + c * 26} cy={32 + r * 26} r={11} fill={r === 0 ? C.cyan : C.pink} />
-      )))}
-      <rect x={23} y={71} width={74} height={14} rx={7} fill={C.blue} />
+      <rect x={34} y={16} width={48} height={68} rx={6} fill={C.white} />
+      <rect x={46} y={10} width={24} height={11} rx={3} fill={C.blue} />
+      {[34, 49, 64].map((y) => (
+        <g key={y}>
+          <circle cx={45} cy={y} r={5} fill={C.green} />
+          <path d={`M42.5 ${y} l2 2 3.5-4`} stroke="#0b1437" strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x={54} y={y - 2.5} width={20} height={5} rx={2.5} fill={LINE} />
+        </g>
+      ))}
+      <g transform="rotate(-35 92 74)">
+        <rect x={78} y={68} width={16} height={12} rx={6} fill={C.pink} />
+        <rect x={88} y={68} width={16} height={12} rx={6} fill={C.yellow} />
+      </g>
     </>
   ),
-  // 생산: 쌓인 원반
+  // 위탁생산: 공장과 컨베이어 위 약병
   "CMO/CDMO": (
     <>
-      {[0, 1, 2, 3].map((i) => (
-        <g key={i}>
-          <ellipse cx={60} cy={30 + i * 15} rx={30} ry={8} fill={C.rose} />
-          <ellipse cx={60} cy={27 + i * 15} rx={30} ry={8} fill={C.yellow} />
+      <circle cx={88} cy={16} r={4} fill={C.white} opacity={0.5} />
+      <circle cx={95} cy={10} r={3} fill={C.white} opacity={0.35} />
+      <rect x={83} y={22} width={10} height={30} fill={C.rose} />
+      <path d="M22 78 V46 L38 36 V46 L54 36 V46 L70 36 V78 Z" fill={C.blue} />
+      <rect x={70} y={48} width={28} height={30} fill={C.violet} />
+      {[28, 42, 56].map((x) => <rect key={x} x={x} y={56} width={8} height={8} rx={1.5} fill={C.cyan} />)}
+      <rect x={16} y={86} width={88} height={5} rx={2.5} fill={C.white} />
+      {[30, 48, 66, 84].map((x) => (
+        <g key={x}>
+          <rect x={x - 4} y={76} width={8} height={10} rx={2} fill={C.yellow} />
+          <rect x={x - 3} y={73} width={6} height={3} rx={1} fill={C.white} />
         </g>
       ))}
     </>
   ),
-  // 운영: 기둥 하나와 따라붙은 점들
+  // 임상시험 운영: 병원과 연구 인력
   SMO: (
     <>
-      <rect x={52} y={18} width={34} height={64} rx={17} fill={C.blue} />
-      {[0, 1, 2].map((i) => <circle key={i} cx={42} cy={30 + i * 20} r={10} fill={C.orange} />)}
-      <circle cx={82} cy={72} r={9} fill={C.white} />
+      <rect x={30} y={22} width={50} height={62} rx={4} fill={C.white} />
+      <rect x={50} y={30} width={10} height={26} rx={2} fill={C.rose} />
+      <rect x={42} y={38} width={26} height={10} rx={2} fill={C.rose} />
+      <rect x={48} y={66} width={14} height={18} rx={2} fill={C.cyan} />
+      <circle cx={95} cy={54} r={7} fill={C.orange} />
+      <path d="M83 84 a12 12 0 0 1 24 0 Z" fill={C.orange} />
+      <circle cx={18} cy={62} r={5.5} fill={C.yellow} />
+      <path d="M9 84 a9 9 0 0 1 18 0 Z" fill={C.yellow} />
     </>
   ),
-  // 인허가: 겹친 반원(승인 도장)
+  // 인허가: 서류와 승인 도장
   "RA/인허가": (
     <>
-      <path d="M24 70 A26 26 0 0 1 76 70 Z" fill={C.violet} />
-      <path d="M44 70 A26 26 0 0 1 96 70 Z" fill={C.cyan} opacity={0.9} />
-      <rect x={24} y={74} width={72} height={8} rx={4} fill={C.white} />
+      <path d="M30 12 H68 L82 26 V84 H30 Z" fill={C.white} />
+      <path d="M68 12 V26 H82 Z" fill={LINE} />
+      {[[36, 34], [46, 28], [56, 32]].map(([y, w]) => <rect key={y} x={38} y={y} width={w} height={4} rx={2} fill={LINE} />)}
+      <circle cx={80} cy={72} r={17} fill={C.violet} />
+      <circle cx={80} cy={72} r={12} fill="none" stroke={C.white} strokeWidth={2} />
+      <path d="M73 72 l5 5 9-10" stroke={C.white} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
-  // 보험: 감싸는 방패꼴
+  // 보험: 지켜 주는 방패
   기업보험: (
     <>
-      <path d="M60 16 L88 26 V50 C88 66 76 78 60 84 C44 78 32 66 32 50 V26 Z" fill={C.green} />
-      <path d="M60 30 L76 36 V50 C76 60 69 67 60 71 Z" fill={C.white} />
+      <path d="M60 12 L90 23 V48 C90 66 77 79 60 86 C43 79 30 66 30 48 V23 Z" fill={C.green} />
+      <path d="M47 49 l9 9 18-20" stroke={C.white} strokeWidth={7} fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
-  // 소모품: 쌓인 상자
+  // 소모품: 키트 상자와 시험관
   "소모품 공급": (
     <>
-      <rect x={26} y={48} width={30} height={30} rx={6} fill={C.yellow} />
-      <rect x={60} y={48} width={30} height={30} rx={6} fill={C.blue} />
-      <rect x={43} y={16} width={30} height={30} rx={6} fill={C.pink} />
+      <rect x={42} y={22} width={9} height={36} rx={4.5} fill={C.cyan} />
+      <rect x={55} y={14} width={9} height={44} rx={4.5} fill={C.pink} />
+      <rect x={68} y={26} width={9} height={32} rx={4.5} fill={C.green} />
+      <path d="M30 50 L22 40 H52 L60 50 Z" fill={C.yellow} />
+      <path d="M90 50 L98 40 H68 L60 50 Z" fill={C.yellow} />
+      <rect x={30} y={50} width={60} height={34} rx={2} fill={C.orange} />
+      <rect x={50} y={62} width={20} height={10} rx={2} fill={C.white} opacity={0.85} />
     </>
   ),
-  // 원료: 크기가 다른 알갱이
+  // 원료·첨가제: 플라스크와 분말 알갱이
   "원료·첨가제 공급": (
     <>
-      <circle cx={48} cy={50} r={24} fill={C.orange} />
-      <circle cx={80} cy={34} r={12} fill={C.cyan} />
-      <circle cx={84} cy={66} r={8} fill={C.white} />
-      <circle cx={30} cy={24} r={6} fill={C.yellow} />
+      <path d="M50 12 H70 V18 H66 V40 L88 76 C90 80 87 85 83 85 H37 C33 85 30 80 32 76 L54 40 V18 H50 Z" fill={C.white} />
+      <path d="M45 58 H75 L86 77 C87 80 85 83 82 83 H38 C35 83 33 80 34 77 Z" fill={C.cyan} />
+      <circle cx={54} cy={71} r={3} fill={C.white} />
+      <circle cx={64} cy={66} r={2} fill={C.white} />
+      <circle cx={98} cy={80} r={5} fill={C.orange} />
+      <circle cx={106} cy={72} r={3} fill={C.yellow} />
+      <circle cx={18} cy={80} r={4} fill={C.orange} />
+      <circle cx={13} cy={72} r={2.5} fill={C.yellow} />
     </>
   ),
-  // 마케팅: 퍼져 나가는 고리
+  // 마케팅: 확성기와 퍼지는 소리
   "마케팅 대행": (
     <>
-      <circle cx={40} cy={50} r={14} fill={C.rose} />
-      <path d="M58 30 A28 28 0 0 1 58 70" stroke={C.violet} strokeWidth={8} fill="none" strokeLinecap="round" />
-      <path d="M74 20 A42 42 0 0 1 74 80" stroke={C.cyan} strokeWidth={8} fill="none" strokeLinecap="round" />
+      <path d="M32 42 L68 24 V76 L32 58 Z" fill={C.rose} />
+      <rect x={20} y={40} width={14} height={20} rx={3} fill={C.white} />
+      <path d="M36 58 L44 78 H52 L46 60 Z" fill={C.white} />
+      <path d="M80 38 A15 15 0 0 1 80 62" stroke={C.cyan} strokeWidth={6} fill="none" strokeLinecap="round" />
+      <path d="M90 28 A27 27 0 0 1 90 72" stroke={C.violet} strokeWidth={6} fill="none" strokeLinecap="round" />
     </>
   ),
 };

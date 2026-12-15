@@ -95,13 +95,13 @@ export default function LiveBlock() {
             이름이 읽히지 않았다(「CRO」의 C 등). 멈춰 두고 전부 또렷하게 보인다. */}
         <div className="flex flex-col gap-4 rounded-2xl bg-white px-6 py-5 sm:rounded-3xl sm:px-10 sm:py-7 lg:flex-row lg:items-center lg:gap-10">
           <p className="shrink-0 text-base font-bold tracking-tight text-[#0b1020] sm:text-lg">전문 분야</p>
-          <div className="flex flex-1 flex-wrap gap-x-7 gap-y-2 lg:justify-between lg:gap-x-4">
+          <div className="-mx-2 flex flex-1 flex-wrap gap-x-1 gap-y-1 lg:justify-between">
             {HOME_CATEGORIES.map((c) => (
               <button
                 key={c.label}
                 type="button"
                 onClick={() => go(c.label)}
-                className="whitespace-nowrap text-base font-semibold tracking-tight text-[#0b1020]/60 transition-colors hover:text-primary sm:text-lg"
+                className="whitespace-nowrap rounded-full px-4 py-2 text-base font-semibold tracking-tight text-[#0b1020]/75 transition-colors hover:bg-primary hover:text-white focus-visible:bg-primary focus-visible:text-white sm:text-lg"
               >
                 {c.label}
               </button>
