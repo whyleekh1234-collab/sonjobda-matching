@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import HeroSection from "@/components/sections/HeroSection";
-import OpenBoardSection from "@/components/sections/OpenBoardSection";
-import ServicesSection from "@/components/sections/ServicesSection";
-import ProcessSection from "@/components/sections/ProcessSection";
+// 2026-12 리뉴얼. 예전 구성(sections/Hero·OpenBoard·Services·Process·CTA)은
+// 되돌릴 때를 위해 파일을 남겨 두었다.
+import HomeHero from "@/components/home/HomeHero";
+import LiveBlock from "@/components/home/LiveBlock";
+import FeatureTabs from "@/components/home/FeatureTabs";
+import CategoryGrid from "@/components/home/CategoryGrid";
+import ProcessList from "@/components/home/ProcessList";
+import StartBand from "@/components/home/StartBand";
 import AdsSection from "@/components/sections/AdsSection";
-import CTASection from "@/components/sections/CTASection";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -50,23 +53,15 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
       />
-      <HeroSection />
-      {/* 전광판. 띄울 의뢰가 적으면 스스로 사라진다 — 빈 전광판은
-          "아직 아무도 안 쓰는 곳"이라고 광고하는 것과 같다.
-
-          히어로 바로 아래에 둔다. 분야 소개보다 위다. 무엇을 하는
-          곳인지 읽기 전에 "지금 일이 돌고 있다"가 먼저 보여야 한다. */}
-      <OpenBoardSection />
-      <ServicesSection />
-      {/* 광고 자리. 넉 칸 중 빈 칸은 "이 자리를 팝니다"라는 알림이라
-          비어 있어도 구역이 사라지지 않는다.
-
-          프로세스 위에 둔다. 아래에서는 눈에 띄지 않았다. 다만 바로 위의
-          서비스 소개와 배경색이 같아서, 위아래 실선으로 구역을 끊어
-          주지 않으면 서비스 소개의 꼬리처럼 읽힌다. */}
+      <HomeHero />
+      {/* 전광판은 히어로 바로 아래. 띄울 의뢰가 없으면 숫자 부분만 빠진다. */}
+      <LiveBlock />
+      <FeatureTabs />
+      <CategoryGrid />
+      {/* 광고 자리. 빈 칸도 "이 자리를 팝니다"라는 알림이라 구역은 남는다. */}
       <AdsSection />
-      <ProcessSection />
-      <CTASection />
+      <ProcessList />
+      <StartBand />
     </>
   );
 }
