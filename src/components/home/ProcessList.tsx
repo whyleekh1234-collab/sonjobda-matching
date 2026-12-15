@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-// 매칭 프로세스. 큰 번호를 왼쪽에, 단계 설명을 오른쪽에 둔 목록.
+// 매칭 프로세스. 네 단계를 가로로 나란히 둔다.
 // 문구는 예전 ProcessSection 그대로다.
 
 const STEPS = {
@@ -24,16 +24,14 @@ export default function ProcessList() {
   const [tab, setTab] = useState<"client" | "partner">("client");
 
   return (
-    <section id="process" className="bg-white py-24 sm:py-32">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:gap-20 lg:px-8">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <h2 className="text-4xl font-extrabold tracking-[-0.035em] text-[#0b1020] sm:text-6xl">
-            매칭
-            <br />
-            프로세스
-          </h2>
-          <p className="mt-5 text-base text-[#3b4256]">간단한 4단계로 최적의 파트너를 만나보세요.</p>
-          <div className="mt-8 inline-flex rounded-full bg-[#f4f6fa] p-1.5">
+    <section id="process" className="bg-white py-20 sm:py-24">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="text-4xl font-extrabold tracking-[-0.035em] text-[#0b1020] sm:text-5xl">매칭 프로세스</h2>
+            <p className="mt-3 text-base text-[#3b4256]">간단한 4단계로 최적의 파트너를 만나보세요.</p>
+          </div>
+          <div className="inline-flex self-start rounded-full bg-[#f4f6fa] p-1.5 sm:self-auto">
             {(["client", "partner"] as const).map((t) => (
               <button
                 key={t}
@@ -48,16 +46,14 @@ export default function ProcessList() {
           </div>
         </div>
 
-        <ol>
+        <ol className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS[tab].map((s, i) => (
-            <li key={s.title} className="grid grid-cols-[4.5rem_1fr] items-baseline gap-4 border-t border-[#e6e9f0] py-8 last:border-b sm:grid-cols-[7rem_1fr] sm:gap-8">
-              <span className="text-5xl font-light tabular-nums tracking-tight text-primary sm:text-7xl">
+            <li key={s.title} className="border-t-2 border-[#e6e9f0] pt-5 first:border-primary">
+              <span className="text-4xl font-light tabular-nums tracking-tight text-primary sm:text-5xl">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <div>
-                <h3 className="text-xl font-bold tracking-tight text-[#0b1020] sm:text-2xl">{s.title}</h3>
-                <p className="mt-2 break-keep text-[15px] leading-relaxed text-[#3b4256]">{s.d}</p>
-              </div>
+              <h3 className="mt-4 text-xl font-bold tracking-tight text-[#0b1020]">{s.title}</h3>
+              <p className="mt-2 break-keep text-[15px] leading-relaxed text-[#3b4256]">{s.d}</p>
             </li>
           ))}
         </ol>
