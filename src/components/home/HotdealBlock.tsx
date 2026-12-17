@@ -19,7 +19,8 @@ import { HOME_CATEGORIES } from "./shared";
 //
 // 핫딜 가격은 로그인한 의뢰사에게만 보인다 — 할인가가 경쟁 파트너사에 보이지
 // 않게 하기로 한 규칙이다. 화면에서 가리는 것이 아니라 서버가 아예 주지
-// 않는다(59단계). 올라온 핫딜이 없으면 예시가 돌고, 예시라고 적어 둔다.
+// 않는다(59단계). 실제 핫딜을 앞에 두고 빈 자리는 예시로 채운다. 예시에는
+// 「예시」라고 적어 둔다.
 
 type Price = { list_price: number; deal_price: number };
 type Slide = {
@@ -45,8 +46,25 @@ const SAMPLES: Slide[] = [
     key: "s3", sample: true, title: "학회 연계 온라인 심포지엄", when: "이달 마지막 금요일 18:00 ~ 20:00", dday: "신청 마감 D-7",
     includes: "사전 등록 페이지, 송출, 참석자 리포트", price: { list_price: 12000000, deal_price: 9000000 },
   },
+  {
+    key: "s4", sample: true, title: "신제품 출시 기념 웨비나", when: "다음 주 수요일 19:30 ~ 21:00", dday: "신청 마감 D-2",
+    includes: "연자 섭외 지원, 실시간 송출, 질의응답 운영", price: { list_price: 9000000, deal_price: 6300000 },
+  },
+  {
+    key: "s5", sample: true, title: "점심시간 제품 교육 웨비나", when: "이번 주 금요일 12:30 ~ 13:00", dday: "신청 마감 D-1",
+    includes: "플랫폼, 진행 인력, 시청 통계", price: { list_price: 4000000, deal_price: 2800000 },
+  },
+  {
+    key: "s6", sample: true, title: "해외 연자 동시통역 웨비나", when: "다음 달 첫째 주 화요일 20:00 ~ 21:30", dday: "신청 마감 D-10",
+    includes: "동시통역, 해외 연결, 녹화본", price: { list_price: 15000000, deal_price: 10500000 },
+  },
+  {
+    key: "s7", sample: true, title: "의료기기 시연 라이브", when: "다음 달 둘째 주 목요일 18:30 ~ 19:30", dday: "신청 마감 D-14",
+    includes: "스튜디오, 근접 촬영, 하이라이트 편집본", price: { list_price: 7000000, deal_price: 5600000 },
+  },
 ];
 
+const BOARD_SIZE = 7; // 전광판 장수. 실제 핫딜이 모자라면 예시로 채운다
 const INTERVAL = 5000;
 const REFRESH = 60_000; // 켜 둔 화면에도 새 의뢰가 잡히도록 1분마다 다시 센다
 
@@ -97,31 +115,31 @@ export default function HotdealBlock() {
     return () => { alive = false; clearInterval(t); };
   }, []);
 
-  const slides: Slide[] = deals.length
-    ? deals.map((d) => ({
-        key: d.id, title: d.title, when: `${dateLabel(d.event_date)} ${timeLabel(d)}`, dday: ddayLabel(d.apply_by),
-        includes: d.includes, price: isClient ? prices[d.id] ?? null : null,
-      }))
-    : SAMPLES;
+  const real: Slide[] = deals.map((d) => ({
+    key: d.id, title: d.title, when: `${dateLabel(d.event_date)} ${timeLabel(d)}`, dday: ddayLabel(d.apply_by),
+    includes: d.includes, price: isClient ? prices[d.id] ?? null : null,
+  }));
 
   const total = open.reduce((n, r) => n + r.count, 0);
-  // 다른 분야 파트너사는 핫딜을 올릴 수도 신청할 수도 없어 의뢰만 본다.
-  const dealItems: Item[] = isPartner && !canPost ? [] : slides.map((d) => ({ kind: "deal", key: d.key, deal: d }));
   // 의뢰가 하나도 없을 때의 안내는 파트너사에게 하는 말이라 의뢰사에게는 뺀다.
   const showRequest = total > 0 || !isClient;
+  // 실제 의뢰가 있으면 핫딜과 번갈아(3장), 안내뿐이면 한 번만 나온다.
+  const requestCount = total > 0 ? 3 : showRequest ? 1 : 0;
+  const need = BOARD_SIZE - requestCount;
+  // 다른 분야 파트너사는 핫딜을 올릴 수도 신청할 수도 없어 의뢰만 본다.
+  const slides = isPartner && !canPost ? [] : [...real, ...SAMPLES.slice(0, Math.max(0, need - real.length))];
   // 파트너사는 의뢰부터, 의뢰사는 핫딜부터 본다. 비회원에게는 핫딜이 예시뿐이면
   // 실제 의뢰를 앞세운다.
-  const requestFirst = isPartner || (!isClient && total > 0 && deals.length === 0);
+  const requestFirst = isPartner || (!isClient && total > 0 && real.length === 0);
   const items: Item[] = [];
-  dealItems.forEach((d, i) => {
+  slides.forEach((deal, i) => {
     const req: Item = { kind: "request", key: `r${i}` };
-    // 실제 의뢰가 있으면 핫딜과 번갈아, 안내뿐이면 한 번만 나온다.
-    const add = showRequest && (total > 0 || i === 0);
+    const add = i < requestCount;
     if (add && requestFirst) items.push(req);
-    items.push(d);
+    items.push({ kind: "deal", key: deal.key, deal });
     if (add && !requestFirst) items.push(req);
   });
-  if (!dealItems.length) items.push({ kind: "request", key: "r0" });
+  if (!slides.length) items.push({ kind: "request", key: "r0" });
 
   const count = items.length;
   const now = index % count;
