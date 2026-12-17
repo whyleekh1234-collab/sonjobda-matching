@@ -9,6 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { listMyNotifications, listNotices, listReadNoticeIds } from "@/lib/data/notices";
 
 const navItems = [
+  { label: "웨비나 핫딜", href: "/#hotdeal" },
   { label: "서비스 소개", href: "/#services" },
   { label: "매칭 프로세스", href: "/#process" },
   { label: "문의하기", href: "/inquiry" },

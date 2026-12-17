@@ -19,6 +19,8 @@ const FACTS = [
 export default function HomeHero() {
   const { user } = useAuth();
   const isClient = !!user?.roles?.includes("client");
+  // HotdealBlock이 숨는 회원(다른 분야 파트너사)에게는 버튼도 띄우지 않는다.
+  const showHotdeal = !user || user.activeRole === "client" || !!user.partnerCategories?.includes("마케팅 대행");
   const primaryHref = user ? (isClient ? "/request/new" : "/dashboard/partner") : "/signup";
   const primaryLabel = user ? (isClient ? "새 의뢰 등록" : "받은 의뢰 보기") : "의뢰사로 시작하기";
 
@@ -36,6 +38,15 @@ export default function HomeHero() {
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
               헬스케어 전문 매칭 플랫폼
             </span>
+            {showHotdeal && (
+              <Link
+                href="#hotdeal"
+                className="group ml-2 inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#0b1020]"
+              >
+                웨비나 핫딜
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            )}
             <h1 className="mt-6 text-[3.25rem] font-extrabold leading-[0.95] tracking-[-0.045em] text-[#0b1020] sm:text-7xl xl:text-[5.75rem]">
               Search less,
               <br />
