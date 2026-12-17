@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 // 되돌릴 때를 위해 파일을 남겨 두었다.
 import HomeHero from "@/components/home/HomeHero";
 import HotdealBlock from "@/components/home/HotdealBlock";
-import LiveBlock from "@/components/home/LiveBlock";
 import FeatureTabs from "@/components/home/FeatureTabs";
 import CategoryGrid from "@/components/home/CategoryGrid";
 import ProcessList from "@/components/home/ProcessList";
@@ -56,8 +55,6 @@ export default function Home() {
       />
       <HomeHero />
       <HotdealBlock />
-      {/* 전광판. 띄울 의뢰가 없으면 숫자 부분만 빠진다. */}
-      <LiveBlock />
       <FeatureTabs />
       <CategoryGrid />
       {/* 광고 자리. 빈 칸도 "이 자리를 팝니다"라는 알림이라 구역은 남는다. */}
