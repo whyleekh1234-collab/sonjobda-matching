@@ -63,6 +63,9 @@ export default function Header() {
     };
   }, [user]);
 
+  // 올릴 수 없는 분야의 파트너사에게는 메뉴를 띄우지 않는다.
+  const showHotdeals = !!user && (user.activeRole === "client" || !!user.partnerCategories?.includes("마케팅 대행"));
+
   const canSwitch = user && user.roles && user.roles.length >= 2;
 
   // 토글에서 지금 역할을 다시 눌러도 아무 일도 없어야 한다.
@@ -167,6 +170,9 @@ export default function Header() {
                 {user.roles?.includes("client") && (
                   <Link href="/partners" className="text-sm font-medium text-foreground/70 transition-colors hover:text-primary">파트너사</Link>
                 )}
+                {showHotdeals && (
+                  <Link href="/hotdeals" className="text-sm font-medium text-foreground/70 transition-colors hover:text-primary">웨비나 핫딜</Link>
+                )}
                 <Link href="/mypage" className="text-sm font-medium text-foreground/70 transition-colors hover:text-primary">마이페이지</Link>
                 <Link href="/inquiry" className="text-sm font-medium text-foreground/70 transition-colors hover:text-primary">문의하기</Link>
                 <Link
@@ -252,6 +258,9 @@ export default function Header() {
                   </Link>
                   {user.roles?.includes("client") && (
                     <Link href="/partners" className="rounded-lg px-3 py-3 text-sm font-medium text-foreground/70 transition-colors hover:bg-muted hover:text-primary" onClick={() => setIsMenuOpen(false)}>파트너사 둘러보기</Link>
+                  )}
+                  {showHotdeals && (
+                    <Link href="/hotdeals" className="rounded-lg px-3 py-3 text-sm font-medium text-foreground/70 transition-colors hover:bg-muted hover:text-primary" onClick={() => setIsMenuOpen(false)}>웨비나 핫딜</Link>
                   )}
                   <Link href="/mypage" className="rounded-lg px-3 py-3 text-sm font-medium text-foreground/70 transition-colors hover:bg-muted hover:text-primary" onClick={() => setIsMenuOpen(false)}>마이페이지</Link>
                   <Link href="/inquiry" className="rounded-lg px-3 py-3 text-sm font-medium text-foreground/70 transition-colors hover:bg-muted hover:text-primary" onClick={() => setIsMenuOpen(false)}>문의하기</Link>

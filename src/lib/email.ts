@@ -319,3 +319,19 @@ export function newRequestTemplate(
      </p>`
   );
 }
+
+/** 웨비나 핫딜(58단계). 신청은 파트너사에게, 수락은 의뢰사에게. */
+export function hotdealTemplate(event: "applied" | "accepted", title: string, link: string) {
+  // 제목은 파트너사가 적은 글이다. 태그가 메일에 그대로 들어가지 않게 한다.
+  const safe = title.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const applied = event === "applied";
+  return layout(
+    applied ? "새 신청이 들어왔습니다" : "웨비나 핫딜이 매칭되었습니다",
+    `<p style="margin:0 0 20px;font-size:14px;line-height:1.7;color:#4c5766">
+       &ldquo;${safe}&rdquo; ${applied
+         ? "핫딜에 의뢰사의 신청이 들어왔습니다. 내용을 확인하고 수락 여부를 정해주세요."
+         : "신청을 파트너사가 수락했습니다. 이제 파트너사의 회사명과 연락처를 볼 수 있습니다."}
+     </p>
+     ${button(link, applied ? "신청 확인하기" : "연락처 확인하기")}`
+  );
+}

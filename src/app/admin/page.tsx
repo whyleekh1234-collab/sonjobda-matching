@@ -44,6 +44,8 @@ import { getPartnerProfile, verifyPartnerProfile, type PartnerProfile , listProf
 import PartnerProfileCard from "@/components/partner/PartnerProfileCard";
 import CompanyLogo from "@/components/CompanyLogo";
 import AdsPanel from "@/components/admin/AdsPanel";
+import HotdealsPanel from "@/components/admin/HotdealsPanel";
+import { adminListHotdeals } from "@/lib/data/hotdeals";
 import QuoteAttachment from "@/components/dashboard/QuoteAttachment";
 import type { MatchingRequest, Notice } from "@/types/auth";
 import { toast } from "@/components/ui/Toast";
@@ -51,10 +53,10 @@ import { confirmDialog } from "@/components/ui/Confirm";
 import { promptDialog } from "@/components/ui/Prompt";
 import { isFreeMail } from "@/lib/freeMail";
 
-type Tab = "overview" | "users" | "matching" | "matched" | "inquiries" | "notices" | "ads" | "notifications" | "failures" | "reports" | "operators";
+type Tab = "overview" | "users" | "matching" | "matched" | "inquiries" | "notices" | "ads" | "hotdeals" | "notifications" | "failures" | "reports" | "operators";
 // 주소(?tab=)로 열 수 있는 이름을 여기서 받는다. 빠진 이름은 전체 현황으로
 // 되돌아가므로, 메일이 보내는 링크의 탭은 반드시 여기 있어야 한다.
-const TAB_KEYS: Tab[] = ["overview", "users", "matching", "matched", "inquiries", "notices", "ads", "notifications", "failures", "reports", "operators"];
+const TAB_KEYS: Tab[] = ["overview", "users", "matching", "matched", "inquiries", "notices", "ads", "hotdeals", "notifications", "failures", "reports", "operators"];
 
 // 펼친 상세의 맨 아래에 붙는 "목록으로" 줄. 긴 상세를 다 읽고 나서 위로
 // 스크롤해 다시 제목을 누르지 않아도 되게.
@@ -277,6 +279,7 @@ const matchingStatusLabels: Record<string, { label: string; color: string }> = {
 export default function AdminDashboard() {
   const { isAdmin, adminId, isLoading, logout } = useAdminAuth();
   const router = useRouter();
+  const [pendingHotdeals, setPendingHotdeals] = useState(0);
   const [activeTab, setActiveTabState] = useState<Tab>("overview");
   const [selectedRequestDetail, setSelectedRequestDetail] = useState<string | null>(null);
 
@@ -452,6 +455,13 @@ export default function AdminDashboard() {
       setChangeRequests(await listAllChangeRequests());
     } catch (err) {
       console.error(err);
+    }
+
+    // 핫딜도 따로. 58단계 SQL 전이면 함수가 없어 실패한다.
+    try {
+      setPendingHotdeals((await adminListHotdeals()).filter((d) => d.status === "review").length);
+    } catch (err) {
+      console.error("[관리자] 핫딜 불러오기 실패", err);
     }
 
     // 실패 기록도 따로 불러온다. 43단계 SQL을 적용하기 전에 배포가 먼저
@@ -763,6 +773,7 @@ export default function AdminDashboard() {
     { key: "inquiries", label: "문의관리", badge: newInquiries },
     { key: "notices", label: "공지사항" },
     { key: "ads", label: "광고관리" },
+    { key: "hotdeals", label: "웨비나 핫딜", badge: pendingHotdeals || undefined },
     // 배지는 운영자가 손댈 수 있는 것만 센다. 알림 관리 탭은 전 회원의
     // 알림을 보여주는 자리라, 안 읽은 것을 모두 세면 남의 알림까지 들어간다.
     // 운영자는 그것을 읽을 수 없으니 숫자가 영영 안 지워진다.
@@ -1861,6 +1872,7 @@ export default function AdminDashboard() {
             광고 조회 하나가 실패할 때 회원·문의까지 같이 못 불러오는 일이
             또 생기므로, 제 데이터를 제가 불러오는 별도 컴포넌트로 뺐다. */}
         {activeTab === "ads" && <AdsPanel />}
+        {activeTab === "hotdeals" && <HotdealsPanel onChanged={loadData} />}
 
         {/* ════════════ 알림 관리 ════════════ */}
         {activeTab === "notifications" && (
