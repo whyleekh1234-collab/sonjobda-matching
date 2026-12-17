@@ -121,16 +121,14 @@ export default function HotdealBlock() {
   }));
 
   const total = open.reduce((n, r) => n + r.count, 0);
-  // 의뢰가 하나도 없을 때의 안내는 파트너사에게 하는 말이라 의뢰사에게는 뺀다.
-  const showRequest = total > 0 || !isClient;
+  // 의뢰 장은 파트너사에게 하는 말이라 의뢰사에게는 빼고 핫딜만 보인다.
   // 실제 의뢰가 있으면 핫딜과 번갈아(3장), 안내뿐이면 한 번만 나온다.
-  const requestCount = total > 0 ? 3 : showRequest ? 1 : 0;
+  const requestCount = isClient ? 0 : total > 0 ? 3 : 1;
   const need = BOARD_SIZE - requestCount;
   // 다른 분야 파트너사는 핫딜을 올릴 수도 신청할 수도 없어 의뢰만 본다.
   const slides = isPartner && !canPost ? [] : [...real, ...SAMPLES.slice(0, Math.max(0, need - real.length))];
-  // 파트너사는 의뢰부터, 의뢰사는 핫딜부터 본다. 비회원에게는 핫딜이 예시뿐이면
-  // 실제 의뢰를 앞세운다.
-  const requestFirst = isPartner || (!isClient && total > 0 && real.length === 0);
+  // 파트너사는 의뢰부터 본다. 비회원에게는 핫딜이 예시뿐이면 실제 의뢰를 앞세운다.
+  const requestFirst = isPartner || (total > 0 && real.length === 0);
   const items: Item[] = [];
   slides.forEach((deal, i) => {
     const req: Item = { kind: "request", key: `r${i}` };
@@ -156,11 +154,9 @@ export default function HotdealBlock() {
   const cta =
     current.kind === "deal"
       ? { href: user ? "/hotdeals" : "/login", label: canPost ? "핫딜 올리기" : user ? "핫딜 보러 가기" : "로그인하고 신청하기" }
-      : isClient
-        ? { href: "/request/new", label: "새 의뢰 등록" }
-        : isPartner
-          ? { href: "/dashboard/partner", label: total > 0 ? "견적 내러 가기" : "받은 의뢰 보기" }
-          : { href: "/signup", label: total > 0 ? "파트너사로 견적 내기" : "파트너사로 가입하기" };
+      : isPartner
+        ? { href: "/dashboard/partner", label: total > 0 ? "견적 내러 가기" : "받은 의뢰 보기" }
+        : { href: "/signup", label: total > 0 ? "파트너사로 견적 내기" : "파트너사로 가입하기" };
   const ctrl = "flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white hover:text-[#0b1020]";
 
   return (
