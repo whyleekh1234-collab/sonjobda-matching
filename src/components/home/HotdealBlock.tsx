@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight, Lock, Pause, Play } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Lock, Pause, Play } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   dateLabel, ddayLabel, discountRate, listHotdeals, listPublicHotdeals, timeLabel, won, type PublicHotdeal,
@@ -71,7 +71,22 @@ const REFRESH = 60_000; // 켜 둔 화면에도 새 의뢰가 잡히도록 1분�
 const ORDER = HOME_CATEGORIES.map((c) => c.label);
 const rank = (c: string) => (ORDER.indexOf(c) + 100) % 100;
 
-type Item = { kind: "deal"; key: string; deal: Slide } | { kind: "request"; key: string };
+// 병원·기관은 의뢰만 할 수 있다. 무엇을 맡길 수 있는지가 먼저 보이게 한다.
+// 적힌 업무는 모두 의뢰서 양식(request/new, marketingSpec)에 있는 항목이다.
+type Guide = { category: string; title: string; works: string[] };
+const HOSPITAL_GUIDES: Guide[] = [
+  { category: "CRO", title: "연구자 주도 임상, 함께할 CRO를 찾아보세요", works: ["IRB 제출·보고", "모니터링", "통계분석"] },
+  { category: "소모품 공급", title: "연구에 쓸 인쇄물과 키트를 한 번에 맡기세요", works: ["동의서·증례기록서·라벨 인쇄", "채혈·검체 키트 제작", "검체 운송 키트"] },
+  { category: "마케팅 대행", title: "학술 심포지엄, 준비부터 운영까지 맡기세요", works: ["행사장 섭외·현장 운영", "온라인 송출·녹화", "참석자 등록 관리"] },
+];
+
+type Item = { kind: "guide"; key: string; guide: Guide } | { kind: "deal"; key: string; deal: Slide } | { kind: "request"; key: string };
+
+const BADGE = {
+  deal: { label: "웨비나 핫딜", color: "bg-red-600 text-white", line: "파트너사의 비어 있는 일정을 할인가로 잡으세요" },
+  request: { label: "견적 요청", color: "bg-emerald-400 text-[#0b1020]", line: "의뢰사의 의뢰에 견적으로 응답하세요" },
+  guide: { label: "병원 · 기관", color: "bg-white text-primary", line: "의뢰서 하나로 여러 파트너사의 견적을 받아보세요" },
+};
 
 export default function HotdealBlock() {
   const { user, isLoading } = useAuth();
@@ -84,6 +99,7 @@ export default function HotdealBlock() {
 
   const userId = user?.id;
   const isClient = user?.activeRole === "client";
+  const isHospital = isClient && user?.orgType === "hospital";
   const isPartner = user?.activeRole === "partner";
   const canPost = isPartner && !!user.partnerCategories?.includes("마케팅 대행");
 
@@ -122,17 +138,20 @@ export default function HotdealBlock() {
 
   const total = open.reduce((n, r) => n + r.count, 0);
   // 의뢰 장은 파트너사에게 하는 말이라 의뢰사에게는 빼고 핫딜만 보인다.
+  // 병원·기관은 그 자리에 맡길 수 있는 업무 안내가 들어간다.
   // 실제 의뢰가 있으면 핫딜과 번갈아(3장), 안내뿐이면 한 번만 나온다.
-  const requestCount = isClient ? 0 : total > 0 ? 3 : 1;
+  const requestCount = isHospital ? HOSPITAL_GUIDES.length : isClient ? 0 : total > 0 ? 3 : 1;
   const need = BOARD_SIZE - requestCount;
   // 다른 분야 파트너사는 핫딜을 올릴 수도 신청할 수도 없어 의뢰만 본다.
   const slides = isPartner && !canPost ? [] : [...real, ...SAMPLES.slice(0, Math.max(0, need - real.length))];
   // 파트너사는 의뢰부터 본다. 비회원에게는 핫딜이 예시뿐이면 실제 의뢰를 앞세운다.
-  const requestFirst = isPartner || (total > 0 && real.length === 0);
+  const requestFirst = isPartner || isHospital || (total > 0 && real.length === 0);
   const items: Item[] = [];
   slides.forEach((deal, i) => {
-    const req: Item = { kind: "request", key: `r${i}` };
     const add = i < requestCount;
+    const req: Item = isHospital && add
+      ? { kind: "guide", key: `g${i}`, guide: HOSPITAL_GUIDES[i] }
+      : { kind: "request", key: `r${i}` };
     if (add && requestFirst) items.push(req);
     items.push({ kind: "deal", key: deal.key, deal });
     if (add && !requestFirst) items.push(req);
@@ -154,6 +173,8 @@ export default function HotdealBlock() {
   const cta =
     current.kind === "deal"
       ? { href: user ? "/hotdeals" : "/login", label: canPost ? "핫딜 올리기" : user ? "핫딜 보러 가기" : "로그인하고 신청하기" }
+      : current.kind === "guide"
+        ? { href: `/request/new?category=${encodeURIComponent(current.guide.category)}`, label: "의뢰 등록하기" }
       : isPartner
         ? { href: "/dashboard/partner", label: total > 0 ? "견적 내러 가기" : "받은 의뢰 보기" }
         : { href: "/signup", label: total > 0 ? "파트너사로 견적 내기" : "파트너사로 가입하기" };
@@ -170,11 +191,11 @@ export default function HotdealBlock() {
       >
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className={`rounded-full px-3 py-1 text-xs font-bold ${current.kind === "deal" ? "bg-red-600 text-white" : "bg-emerald-400 text-[#0b1020]"}`}>
-              {current.kind === "deal" ? "웨비나 핫딜" : "견적 요청"}
+            <span className={`rounded-full px-3 py-1 text-xs font-bold ${BADGE[current.kind].color}`}>
+              {BADGE[current.kind].label}
             </span>
             <p className="text-sm text-white/85">
-              {current.kind === "deal" ? "파트너사의 비어 있는 일정을 할인가로 잡으세요" : "의뢰사의 의뢰에 견적으로 응답하세요"}
+              {BADGE[current.kind].line}
             </p>
           </div>
 
@@ -189,7 +210,7 @@ export default function HotdealBlock() {
                   i === now ? "opacity-100" : "pointer-events-none translate-x-6 opacity-0"
                 }`}
               >
-                {it.kind === "deal" ? <DealSlide s={it.deal} /> : <RequestSlide open={open} total={total} />}
+                {it.kind === "deal" ? <DealSlide s={it.deal} /> : it.kind === "guide" ? <GuideSlide guide={it.guide} /> : <RequestSlide open={open} total={total} />}
               </div>
             ))}
           </div>
@@ -245,6 +266,28 @@ function DealSlide({ s }: { s: Slide }) {
             할인가는 로그인한 의뢰사에게만 보입니다
           </p>
         )}
+      </div>
+    </>
+  );
+}
+
+function GuideSlide({ guide }: { guide: Guide }) {
+  return (
+    <>
+      <div>
+        <p className="text-base font-semibold text-white sm:text-lg">{guide.category}</p>
+        <h2 className="mt-2 text-balance break-keep text-[1.625rem] font-extrabold leading-tight tracking-[-0.03em] text-white sm:text-5xl">{guide.title}</h2>
+      </div>
+      <div className="rounded-2xl bg-white p-5 shadow-[0_16px_40px_rgba(11,20,55,0.18)] sm:p-6">
+        <p className="text-xs font-semibold text-[#4a5168]">맡길 수 있는 업무</p>
+        <ul className="mt-3 space-y-2.5">
+          {guide.works.map((w) => (
+            <li key={w} className="flex items-center gap-3 text-[15px] font-semibold text-[#0b1020]">
+              <Check className="h-5 w-5 shrink-0 text-primary" aria-hidden />
+              {w}
+            </li>
+          ))}
+        </ul>
       </div>
     </>
   );

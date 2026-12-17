@@ -67,6 +67,7 @@ type ProfileRow = {
     business_number: string;
     address: string | null;
     logo_path: string | null;
+    org_type: string | null;
   } | null;
 };
 
@@ -79,6 +80,7 @@ function toUser(profile: ProfileRow, email: string): User {
     companyId: profile.company_id,
     company: profile.companies?.name ?? "",
     companyLogo: profile.companies?.logo_path ?? null,
+    orgType: profile.companies?.org_type === "hospital" ? "hospital" : "company",
     businessNumber: profile.companies?.business_number ?? "",
     roles: profile.roles,
     activeRole: profile.active_role,
@@ -106,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase
       .from("profiles")
       .select(
-        "id, company_id, member_code, name, phone, roles, active_role, partner_categories, status, is_company_admin, is_platform_admin, marketing_consent, marketing_consent_at, created_at, companies(name, business_number, address, logo_path)"
+        "id, company_id, member_code, name, phone, roles, active_role, partner_categories, status, is_company_admin, is_platform_admin, marketing_consent, marketing_consent_at, created_at, companies(name, business_number, address, logo_path, org_type)"
       )
       .eq("id", session.user.id)
       .single();
