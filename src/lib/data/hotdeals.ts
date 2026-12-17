@@ -71,6 +71,15 @@ async function mail(body: Record<string, string>) {
 }
 
 export const listHotdeals = () => call<Hotdeal[]>("list_webinar_deals");
+// 메인 전광판. 비회원도 보므로 가격이 없다(59단계).
+export type PublicHotdeal = Pick<Base, "id" | "title" | "event_date" | "start_time" | "end_time" | "includes" | "apply_by">;
+export async function listPublicHotdeals(): Promise<PublicHotdeal[]> {
+  const { data, error } = await createClient().rpc("public_webinar_deals");
+  // 59단계 SQL을 돌리기 전에는 함수가 없다. 그동안은 예시가 나온다.
+  if (error?.code === "PGRST202") return [];
+  if (error) throw new Error(error.message);
+  return (data ?? []) as PublicHotdeal[];
+}
 export const listMyHotdeals = () => call<MyHotdeal[]>("my_webinar_deals");
 export const canPostHotdeal = () => call<boolean>("can_post_hotdeal");
 export const canBrowseHotdeal = () => call<boolean>("can_browse_hotdeal");
@@ -126,4 +135,10 @@ export const timeLabel = (d: { start_time: string; end_time: string }) =>
 // 한국 날짜로 오늘에서 며칠 뒤인지.
 export function kstDay(offset = 0): string {
   return new Date(Date.now() + 9 * 3600_000 + offset * 86400_000).toISOString().slice(0, 10);
+}
+
+// 신청 마감까지 남은 날. 오늘이 마감이면 「오늘 마감」.
+export function ddayLabel(applyBy: string): string {
+  const n = Math.round((Date.parse(applyBy) - Date.parse(kstDay())) / 86400_000);
+  return n <= 0 ? "오늘 마감" : `신청 마감 D-${n}`;
 }

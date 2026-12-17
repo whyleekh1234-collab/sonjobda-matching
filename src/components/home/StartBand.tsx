@@ -8,15 +8,16 @@ import { ArrowRight, Building2, Handshake } from "lucide-react";
 export default function StartBand() {
   return (
     <section className="bg-white">
-      <div className="bg-[#0b1437] px-5 py-20 sm:px-6 sm:py-24">
+      <div className="bg-[#0b1437] px-5 py-12 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-5xl text-center">
-          <p className="break-keep text-lg text-white/70">
-            의뢰사라면 최적의 파트너를, 파트너사라면 새로운 프로젝트를 만나보세요.
+          <p className="break-keep text-[15px] leading-relaxed text-white/70 sm:text-lg">
+            의뢰사라면 최적의 파트너를,
+            <br className="sm:hidden" /> 파트너사라면 새로운 프로젝트를 만나보세요.
           </p>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+          <div className="mt-7 grid gap-3 sm:mt-10 sm:gap-4 sm:grid-cols-2">
             <Link
               href="/signup"
-              className="group flex items-center gap-4 rounded-3xl bg-white p-6 text-left transition-transform hover:-translate-y-1"
+              className="group flex items-center gap-3 rounded-3xl sm:gap-4 bg-white p-5 text-left sm:p-6 transition-transform hover:-translate-y-1"
             >
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                 <Building2 className="h-6 w-6" strokeWidth={1.75} />
@@ -29,7 +30,7 @@ export default function StartBand() {
             </Link>
             <Link
               href="/signup"
-              className="group flex items-center gap-4 rounded-3xl border border-white/15 bg-white/[0.06] p-6 text-left transition-transform hover:-translate-y-1 hover:bg-white/10"
+              className="group flex items-center gap-3 rounded-3xl sm:gap-4 border border-white/15 bg-white/[0.06] p-5 text-left sm:p-6 transition-transform hover:-translate-y-1 hover:bg-white/10"
             >
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-white">
                 <Handshake className="h-6 w-6" strokeWidth={1.75} />
@@ -41,6 +42,12 @@ export default function StartBand() {
               <ArrowRight className="h-5 w-5 text-white/40 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
+          <p className="mt-7 text-sm text-white/70">
+            가입 전에 먼저 살펴보고 싶다면{" "}
+            <Link href="/consult" className="whitespace-nowrap font-semibold text-white underline underline-offset-4 transition-colors hover:text-emerald-300">
+              데모 신청하기
+            </Link>
+          </p>
         </div>
       </div>
     </section>

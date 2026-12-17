@@ -124,35 +124,35 @@ export default function CategoryGrid() {
   const go = useCategoryNavigate();
 
   return (
-    <section id="categories" className="bg-[#f4f6fa] pb-24 sm:pb-32">
+    <section id="categories" className="bg-[#f4f6fa] pb-14 sm:pb-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-4xl font-extrabold tracking-[-0.035em] text-[#0b1020] sm:text-6xl">
+        <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
+          <h2 className="text-3xl font-extrabold tracking-[-0.035em] text-[#0b1020] sm:text-6xl">
             카테고리별
-            <br />
+            <br className="hidden sm:block" />{" "}
             파트너 찾기
           </h2>
-          <p className="max-w-sm break-keep text-base text-[#3b4256]">
+          <p className="max-w-sm break-keep text-[15px] text-[#3b4256]">
             분야를 고르면 그 분야 파트너사에게만 의뢰가 전달됩니다.
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 sm:mt-12 gap-3 sm:gap-4 lg:grid-cols-4">
           {HOME_CATEGORIES.map((c) => (
             <button
               key={c.label}
               type="button"
               onClick={() => go(c.label)}
-              className="group flex flex-col rounded-3xl bg-white p-2 text-left ring-1 ring-black/5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(11,20,55,0.12)]"
+              className="group flex flex-col rounded-2xl bg-white p-1.5 sm:rounded-3xl sm:p-2 text-left ring-1 ring-black/5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(11,20,55,0.12)]"
             >
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-[#0b1437]">
-                <svg viewBox="0 0 120 100" className="absolute inset-0 h-full w-full p-4 transition-transform duration-300 group-hover:scale-105" aria-hidden>
+              <div className="relative aspect-[16/9] overflow-hidden rounded-xl sm:aspect-[4/3] sm:rounded-[1.25rem] bg-[#0b1437]">
+                <svg viewBox="0 0 120 100" className="absolute inset-0 h-full w-full p-2.5 transition sm:p-4-transform duration-300 group-hover:scale-105" aria-hidden>
                   {ART[c.label]}
                 </svg>
                 <ArrowUpRight className="absolute right-3 top-3 h-5 w-5 text-white/0 transition-colors group-hover:text-white/80" />
               </div>
-              <div className="px-3 pb-4 pt-4 sm:px-4">
-                <p className="text-lg font-bold tracking-tight text-[#0b1020] sm:text-xl">{c.label}</p>
+              <div className="px-2 pb-3 pt-3 sm:px-4 sm:pb-4 sm:pt-4">
+                <p className="text-[15px] font-bold tracking-tight text-[#0b1020] sm:text-xl">{c.label}</p>
                 <p className="mt-1 break-keep text-xs leading-relaxed text-[#6b7287] sm:text-sm">{c.desc}</p>
               </div>
             </button>

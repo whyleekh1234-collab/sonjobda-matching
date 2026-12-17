@@ -302,7 +302,7 @@ export default function MyPage() {
         <p className="mt-1 text-sm text-foreground-muted">계정 정보를 관리하세요.</p>
 
         {/* 탭 */}
-        <div className="mt-6 flex gap-2 border-b border-border">
+        <div className="mt-6 flex justify-between border-b border-border sm:justify-start sm:gap-2">
           {([
             { key: "profile" as const, label: "프로필" },
             // 홍보 페이지는 파트너사만. 회사 역량이 곧 홍보 페이지 내용이라 같이 둔다.
@@ -311,7 +311,7 @@ export default function MyPage() {
             { key: "company" as const, label: "소속 관리" },
           ]).map((tab) => (
             <button key={tab.key} onClick={() => setActiveTab(tab.key)}
-              className={`border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${activeTab === tab.key ? "border-primary text-primary" : "border-transparent text-foreground/50 hover:text-foreground"}`}>
+              className={`border-b-2 px-2 py-2.5 text-[13px] font-medium transition-colors sm:px-4 sm:text-sm ${activeTab === tab.key ? "border-primary text-primary" : "border-transparent text-foreground/50 hover:text-foreground"}`}>
               {tab.label}
             </button>
           ))}
@@ -355,7 +355,7 @@ export default function MyPage() {
                     <p className="mt-1 text-sm font-medium text-foreground">{user.name}</p>
                   )}
                 </div>
-                <div>
+                <div className="order-first col-span-2 sm:order-none sm:col-span-1">
                   <p className="text-xs text-foreground/60">이메일 <span className="text-foreground/50">(로그인 아이디)</span></p>
                   <p className="mt-1 text-sm font-medium text-foreground">{user.email}</p>
                   {/* 주소를 잘못 적었으면 비밀번호 재설정도 안내 메일도
@@ -416,11 +416,11 @@ export default function MyPage() {
                   )}
                 </div>
                 <div>
-                  <p className="text-xs text-foreground/60">회사명 <span className="text-foreground/50">(수정 불가)</span></p>
+                  <p className="text-xs text-foreground/60">회사명 <span className="whitespace-nowrap text-foreground/50">(수정 불가)</span></p>
                   <p className="mt-1 text-sm font-medium text-foreground">{user.company}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-foreground/60">사업자등록번호 <span className="text-foreground/50">(수정 불가)</span></p>
+                  <p className="text-xs text-foreground/60">사업자등록번호 <span className="whitespace-nowrap text-foreground/50">(수정 불가)</span></p>
                   <p className="mt-1 text-sm font-medium text-foreground">{user.businessNumber}</p>
                 </div>
                 <div>

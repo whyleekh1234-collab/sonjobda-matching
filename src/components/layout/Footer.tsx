@@ -74,11 +74,13 @@ const legalLinks = [
 ];
 
 export default function Footer() {
+  // 좁은 화면에선 오른쪽 아래 상담 버튼이 맨 마지막 줄을 가린다. 그만큼
+  // 아래를 비운다. 본문 쪽에 두면 본문과 푸터 사이에 흰 띠가 생긴다.
   return (
-    <footer className="border-t border-border bg-muted">
+    <footer className="border-t border-border bg-muted pb-16 sm:pb-0">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* 상단: 브랜드 + 링크 컬럼 */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:grid-cols-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 py-10 md:gap-y-10 md:py-14 md:grid-cols-12">
           <div className="col-span-2 md:col-span-5">
             {/* 특허 배지는 브랜드 바로 옆에 둔다. 오른쪽 끝에 떨어뜨려 두면
                 어느 컬럼에 딸린 것인지 읽히지 않는다. */}

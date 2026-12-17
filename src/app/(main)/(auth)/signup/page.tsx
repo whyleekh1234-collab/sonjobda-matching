@@ -421,34 +421,34 @@ ${licenseError}
                 운영자가 정한 유형과 분야로 초대되었습니다. 이 가입에서는 바꿀 수 없습니다.
               </p>
             )}
-            <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
               <button
                 type="button"
                 disabled={fixedByInvite || isHospital}
                 onClick={() => !fixedByInvite && toggleRole("client")}
-                className={`rounded-lg border-2 px-4 py-3 text-sm font-medium transition-all ${
+                className={`flex items-center gap-2.5 rounded-lg border-2 px-3 py-3 text-left text-sm font-medium transition-all sm:block sm:px-2 sm:text-center ${
                   form.roles.includes("client")
                     ? "border-primary bg-primary/5 text-primary"
                     : "border-border text-foreground/60 hover:border-foreground/30"
                 }`}
               >
-                <Building2 className="mx-auto h-6 w-6" strokeWidth={1.75} />
-                <span className="mt-1.5 block">의뢰사</span>
-                <span className="mt-1 block text-xs font-normal text-foreground/60">파트너를 찾고 있어요</span>
+                <Building2 className="h-6 w-6 shrink-0 sm:mx-auto" strokeWidth={1.75} />
+                <span className="block w-[4.5rem] shrink-0 sm:mt-1.5 sm:w-auto">의뢰사</span>
+                <span className="block min-w-0 whitespace-normal text-xs font-normal text-foreground/60 sm:mt-1">파트너를 찾고 있어요</span>
               </button>
               <button
                 type="button"
                 disabled={fixedByInvite || isHospital}
                 onClick={() => !fixedByInvite && toggleRole("partner")}
-                className={`rounded-lg border-2 px-4 py-3 text-sm font-medium transition-all ${
+                className={`flex items-center gap-2.5 rounded-lg border-2 px-3 py-3 text-left text-sm font-medium transition-all sm:block sm:px-2 sm:text-center ${
                   form.roles.includes("partner")
                     ? "border-secondary bg-secondary/5 text-secondary"
                     : "border-border text-foreground/60 hover:border-foreground/30"
                 }`}
               >
-                <Handshake className="mx-auto h-6 w-6" strokeWidth={1.75} />
-                <span className="mt-1.5 block">파트너사</span>
-                <span className="mt-1 block text-xs font-normal text-foreground/60">프로젝트를 수주하고 싶어요</span>
+                <Handshake className="h-6 w-6 shrink-0 sm:mx-auto" strokeWidth={1.75} />
+                <span className="block w-[4.5rem] shrink-0 sm:mt-1.5 sm:w-auto">파트너사</span>
+                <span className="block min-w-0 whitespace-normal text-xs font-normal text-foreground/60 sm:mt-1">프로젝트를 수주하고 싶어요</span>
               </button>
 
               {/* 병원은 의뢰사의 한 종류다. 화면에서는 나란히 보이지만
@@ -458,15 +458,15 @@ ${licenseError}
                 type="button"
                 disabled={fixedByInvite}
                 onClick={() => !fixedByInvite && pickHospital()}
-                className={`rounded-lg border-2 px-4 py-3 text-sm font-medium transition-all ${
+                className={`flex items-center gap-2.5 rounded-lg border-2 px-3 py-3 text-left text-sm font-medium transition-all sm:block sm:px-2 sm:text-center ${
                   isHospital
                     ? "border-primary bg-primary/5 text-primary"
                     : "border-border text-foreground/60 hover:border-foreground/30"
                 }`}
               >
-                <Hospital className="mx-auto h-6 w-6" strokeWidth={1.75} />
-                <span className="mt-1.5 block">병원 · 기관</span>
-                <span className="mt-1 block text-xs font-normal text-foreground/60">의뢰사로만 가입합니다</span>
+                <Hospital className="h-6 w-6 shrink-0 sm:mx-auto" strokeWidth={1.75} />
+                <span className="block w-[4.5rem] shrink-0 sm:mt-1.5 sm:w-auto">병원 · 기관</span>
+                <span className="block min-w-0 whitespace-normal text-xs font-normal text-foreground/60 sm:mt-1">의뢰사로만 가입합니다</span>
               </button>
             </div>
             {isHospital && (

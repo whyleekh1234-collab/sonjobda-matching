@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 // 오른쪽 아래 떠 있는 상담 챗봇. 대화는 이 컴포넌트 안에만 있다 —
 // 페이지를 옮겨도 (main) 레이아웃이 유지되는 동안은 남고, 새로고침하면 사라진다.
@@ -21,6 +22,8 @@ const SUGGESTIONS = [
 ];
 
 export default function ChatWidget() {
+  // 의뢰 작성 화면은 모바일에서 「다음 단계」 줄이 바닥에 붙는다. 그 위로 올린다.
+  const raised = usePathname() === "/request/new";
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([GREETING]);
   const [input, setInput] = useState("");
@@ -66,7 +69,7 @@ export default function ChatWidget() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="상담 챗봇 열기"
-          className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-white shadow-lg transition-colors hover:bg-primary-dark sm:h-14 sm:w-auto sm:justify-start sm:pl-4 sm:pr-5"
+          className={`fixed right-4 z-40 flex h-12 w-12 items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-white shadow-lg transition-colors hover:bg-primary-dark sm:bottom-5 sm:right-5 sm:h-14 sm:w-auto sm:justify-start sm:pl-4 sm:pr-5 ${raised ? "bottom-20" : "bottom-4"}`}
         >
           <svg className="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h8M8 14h5M21 12c0 4.418-4.03 8-9 8a9.9 9.9 0 01-3.5-.63L3 21l1.63-4.07A7.5 7.5 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />

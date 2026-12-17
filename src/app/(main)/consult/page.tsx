@@ -63,16 +63,16 @@ export default function ConsultPage() {
 
   return (
     <div className="min-h-screen bg-[#f4f6fa]">
-      <div className="mx-auto max-w-7xl px-5 pb-24 pt-14 sm:px-6 sm:pt-20 lg:px-8">
+      <div className="mx-auto max-w-7xl px-5 pb-14 pt-10 sm:pb-24 sm:px-6 sm:pt-20 lg:px-8">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6b7287]">데모 신청</p>
-        <h1 className="mt-4 max-w-3xl break-keep text-4xl font-extrabold leading-[1.08] tracking-[-0.04em] text-[#0b1020] sm:text-6xl">
+        <h1 className="mt-4 max-w-3xl break-keep text-[clamp(1.5rem,7.6vw,2.25rem)] font-extrabold leading-[1.2] tracking-[-0.04em] text-[#0b1020] sm:text-6xl sm:leading-[1.08]">
           손잡다매칭이 우리 회사에
-          <br className="hidden sm:block" /> 맞는지 먼저 물어보세요
+          <br /> 맞는지 먼저 물어보세요
         </h1>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
+        <div className="mt-8 grid gap-8 sm:mt-12 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
           {/* 양식 */}
-          <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-10">
+          <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-10">
             {done ? (
               <div className="flex min-h-[420px] flex-col items-center justify-center text-center">
                 <CheckCircle2 className="h-12 w-12 text-primary" />
@@ -112,7 +112,7 @@ export default function ConsultPage() {
 
                   <div>
                     <span className="text-xs font-medium text-[#3b4256]">어떻게 이용하실 예정인가요?</span>
-                    <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-[#f4f6fa] p-1">
+                    <div className="mt-2 grid gap-1 sm:grid-cols-3 rounded-xl bg-[#f4f6fa] p-1">
                       {ROLES.map((r) => (
                         <button
                           key={r.v}
@@ -192,7 +192,7 @@ export default function ConsultPage() {
                   <button
                     type="submit"
                     disabled={sending}
-                    className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark disabled:opacity-60"
+                    className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary sm:w-auto px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark disabled:opacity-60"
                   >
                     {sending ? "접수 중..." : "데모 신청하기"}
                     {!sending && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
@@ -219,14 +219,14 @@ export default function ConsultPage() {
               </div>
             </div>
 
-            <p className="mt-8 break-keep text-2xl font-medium leading-snug tracking-tight text-[#0b1020]/45 sm:text-[1.75rem]">
+            <p className="mt-8 break-keep text-xl font-medium leading-snug tracking-tight text-[#0b1020]/45 sm:text-[1.75rem]">
               손잡다매칭을 쓰면 무엇이 달라지나요?
             </p>
             <ul className="mt-5 space-y-4">
               {POINTS.map((p) => (
                 <li key={p} className="flex gap-3">
                   <CornerDownRight className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                  <span className="break-keep text-[17px] text-[#0b1020]">{p}</span>
+                  <span className="break-keep text-[15px] sm:text-[17px] text-[#0b1020]">{p}</span>
                 </li>
               ))}
             </ul>

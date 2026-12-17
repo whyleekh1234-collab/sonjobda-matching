@@ -274,7 +274,7 @@ export default function ClientDashboard() {
           <Greeting name={user?.name} company={`${user?.company ?? ""} 의뢰사 대시보드`} />
           {user?.status !== "restricted" && user?.status !== "suspended" && (
             <Link href="/request/new"
-              className="flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark">
+              className="flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark">
               <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
               견적 요청
             </Link>
@@ -373,7 +373,7 @@ export default function ClientDashboard() {
         </div>
 
         {/* 섹션 탭 */}
-        <div className="mt-6 flex gap-2 overflow-x-auto border-b border-border">
+        <div className="mt-6 flex justify-between overflow-x-auto border-b border-border sm:justify-start sm:gap-2">
           {([
             { key: "activity" as const, label: "전체 활동" },
             { key: "requests" as const, label: "등록한 의뢰" },
@@ -381,7 +381,7 @@ export default function ClientDashboard() {
             { key: "completed" as const, label: "매칭 성사" },
           ]).map((tab) => (
             <button key={tab.key} onClick={() => setActiveSection(tab.key)}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors sm:px-4 ${activeSection === tab.key ? "border-primary text-primary" : "border-transparent text-foreground/50 hover:text-foreground"}`}>
+              className={`shrink-0 whitespace-nowrap border-b-2 px-2 py-2.5 text-[13px] sm:text-sm font-medium transition-colors sm:px-4 ${activeSection === tab.key ? "border-primary text-primary" : "border-transparent text-foreground/50 hover:text-foreground"}`}>
               {tab.label}
             </button>
           ))}

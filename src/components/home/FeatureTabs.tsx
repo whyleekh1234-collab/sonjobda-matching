@@ -137,20 +137,21 @@ export default function FeatureTabs() {
   const tab = TABS.find((t) => t.id === active)!;
 
   return (
-    <section id="services" className="bg-[#f4f6fa] py-24 sm:py-32">
+    <section id="services" className="bg-[#f4f6fa] py-14 sm:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         {/* 큰 소개 문장: 앞은 진하게, 뒤는 흐리게 */}
-        <p className="mx-auto max-w-5xl break-keep text-center text-2xl font-medium leading-snug tracking-tight text-[#0b1020] sm:text-[2.5rem] sm:leading-[1.2]">
-          견적 비교, 전문 파트너 연결, 예산 절감, 비공개 매칭.
+        <p className="mx-auto max-w-5xl text-balance break-keep text-center text-xl font-medium leading-snug tracking-tight text-[#0b1020] sm:text-[2.5rem] sm:leading-[1.2]">
+          견적 비교, 전문 파트너 연결,
+          <br className="sm:hidden" /> 예산 절감, 비공개 매칭.
           <span className="mt-2 block text-[#0b1020]/35">
             마케팅부터 개발, 구매, 생산까지
-            <br className="hidden sm:block" /> 필요한 전문 파트너를 한 곳에서 찾으세요.
+            <br /> 필요한 전문 파트너를 한{"\u00a0"}곳에서 찾으세요.
           </span>
         </p>
 
         {/* 탭 */}
-        <div className="mt-16 flex justify-center">
-          <div role="tablist" className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-sm ring-1 ring-black/5">
+        <div className="mt-8 flex justify-center sm:mt-16">
+          <div role="tablist" className="grid w-full grid-cols-2 gap-1 rounded-3xl bg-white p-1.5 sm:inline-flex sm:w-auto sm:max-w-full sm:rounded-full shadow-sm ring-1 ring-black/5">
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -168,7 +169,7 @@ export default function FeatureTabs() {
         </div>
 
         {/* 그라데이션 판 + 앱 화면 */}
-        <div className="relative mt-8 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1e3a8a] via-primary to-[#06b6d4] px-4 py-10 sm:px-10 sm:py-16">
+        <div className="relative mt-4 overflow-hidden rounded-3xl sm:mt-8 sm:rounded-[2rem] bg-gradient-to-br from-[#1e3a8a] via-primary to-[#06b6d4] px-4 py-6 sm:px-10 sm:py-16">
           <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/15 blur-3xl" />
           <div aria-hidden className="pointer-events-none absolute -bottom-32 left-10 h-96 w-96 rounded-full bg-accent-indigo/40 blur-3xl" />
 
@@ -181,13 +182,13 @@ export default function FeatureTabs() {
                 <span className="h-2.5 w-2.5 rounded-full bg-[#28c941]" />
                 <span className="ml-3 text-xs font-medium text-[#6b7287]">손잡다매칭 · {tab.label}</span>
               </div>
-              <div className="min-h-[300px] p-5 sm:p-6">{tab.screen}</div>
+              <div className="min-h-[300px] p-4 sm:p-6">{tab.screen}</div>
             </div>
 
             {/* 설명 */}
             <div className="text-white">
-              <h3 className="break-keep text-2xl font-bold leading-snug tracking-tight sm:text-3xl">{tab.title}</h3>
-              <ul className="mt-8 space-y-5">
+              <h3 className="text-balance break-keep text-xl font-bold leading-snug tracking-tight sm:text-3xl">{tab.title}</h3>
+              <ul className="mt-5 space-y-4 sm:mt-8 sm:space-y-5">
                 {tab.points.map((p) => (
                   <li key={p.t} className="border-t border-white/20 pt-4">
                     <p className="font-semibold">{p.t}</p>

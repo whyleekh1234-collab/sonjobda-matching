@@ -48,8 +48,8 @@ export default function Greeting({ name, company }: { name?: string; company?: s
       <p className="mt-1.5 text-sm text-foreground/60">
         <span className="text-foreground/60">{date}</span>
         {company && <span className="text-foreground/60"> · {company}</span>}
-        <span className="mx-2 text-foreground/50">|</span>
-        {line}
+        <span className="mx-2 hidden text-foreground/50 sm:inline">|</span>
+        <span className="block sm:inline">{line}</span>
       </p>
     </div>
   );
